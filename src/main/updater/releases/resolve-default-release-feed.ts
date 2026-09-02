@@ -1,4 +1,4 @@
-import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+import { MAIN_RELEASE_REPO, type ReleaseChannel } from '../../../shared/updater/release-channel'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
 import type { DelayedUpdate } from '../../../shared/updater/update-status-types'
 import { ReleaseFeedPreflightError } from '../lifecycle/updater-state'
@@ -9,6 +9,7 @@ import { fetchNewerReleaseTagsWithReadiness } from './updater-prerelease-feed'
 import { toDelayedUpdate } from './updater-release-delay'
 import { releaseSelectionPolicy, type TeamUpdatePolicy } from './updater-release-policy'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
+import { getInstalledReleaseRepo } from './release-repo-source'
 
 export type ResolveDefaultReleaseFeedParams = {
   currentVersion: string
@@ -34,7 +35,7 @@ export type ResolvedDefaultReleaseFeed =
       delayedUpdate: DelayedUpdate | null
       prereleaseFallback: ReturnType<typeof createPrereleaseFallbackContext> | null
       lastGoodTag: string | null
-      source: 'newer' | 'last-good' | 'stable-fallback'
+      source: 'newer' | 'last-good' | 'stable-fallback' | 'fork'
     }
   | {
       kind: 'not-available'
@@ -165,6 +166,21 @@ export async function resolveDefaultReleaseFeed(
       `[updater] release ${releaseDelay.heldRelease.tag} held by ${delayDays}-day update delay`
     )
     return { kind: 'not-available', delayedUpdate }
+  }
+
+  const releaseRepo = getInstalledReleaseRepo()
+  if (releaseRepo !== MAIN_RELEASE_REPO) {
+    // Why: fork releases are `-personal` prereleases on their own repo, so upstream's stable-tag pin never matches.
+    return {
+      kind: 'ready',
+      url: `https://github.com/${releaseRepo}/releases/latest/download`,
+      tags: [],
+      includePrerelease,
+      delayedUpdate,
+      prereleaseFallback: null,
+      lastGoodTag: null,
+      source: 'fork'
+    }
   }
 
   const { tag: stableTag, daemonProtocolHeldTag } = params.signal

@@ -195,6 +195,10 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   isWindowsBuild,
   windowsSigningProvider: process.env.ORCA_WINDOWS_SIGNING_PROVIDER
 })
+// Fork builds update from the fork's own releases (never stablyai's) and carry no SignPath cert.
+const forkPublishOwner = process.env.ORCA_FORK_PUBLISH_OWNER?.trim() || null
+// Release repo may differ from the (possibly private) source repo; only applies with forkPublishOwner.
+const forkPublishRepo = process.env.ORCA_FORK_PUBLISH_REPO?.trim() || null
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
 const appId = 'com.stablyai.orca'
@@ -959,9 +963,9 @@ module.exports = {
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
     signtoolOptions: {
       sign: signWindowsUninstallerViaSignPath,
-      ...(isWinDevChannel ? {} : { publisherName: WINDOWS_RELEASE_PUBLISHER_NAMES })
+      ...(isWinDevChannel || forkPublishOwner ? {} : { publisherName: WINDOWS_RELEASE_PUBLISHER_NAMES })
     },
-    ...(isWinDevChannel ? { verifyUpdateCodeSignature: false } : {}),
+    ...(isWinDevChannel || forkPublishOwner ? { verifyUpdateCodeSignature: false } : {}),
     extraResources: [
       ...commonExtraResources,
       { from: 'out/relay', to: 'relay' },
@@ -1232,10 +1236,11 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    owner: 'stablyai',
-    repo: devChannelRepo ?? 'orca',
+    owner: forkPublishOwner ?? 'stablyai',
+    repo: devChannelRepo ?? forkPublishRepo ?? 'orca',
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
-    releaseType: devChannelRepo ? 'prerelease' : 'draft',
+    // Fork publishes upload every asset in one run, so they go straight to a real release.
+    releaseType: devChannelRepo ? 'prerelease' : forkPublishOwner ? 'release' : 'draft',
     ...getWindowsUpdateChannelPublishOptions()
   }
 }
