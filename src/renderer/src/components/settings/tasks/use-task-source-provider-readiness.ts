@@ -33,6 +33,9 @@ export function useTaskSourceProviderReadiness(
   const jiraStatus = useAppStoreKey('jiraStatus')
   const jiraStatusChecked = useAppStoreKey('jiraStatusChecked')
   const jiraStatusContextKey = useAppStoreKey('jiraStatusContextKey')
+  const redmineStatus = useAppStoreKey('redmineStatus')
+  const redmineStatusChecked = useAppStoreKey('redmineStatusChecked')
+  const redmineStatusContextKey = useAppStoreKey('redmineStatusContextKey')
   const linearConnected = useLinearProviderConnected()
   const linearStatusChecked = useAppStoreKey('linearStatusChecked')
   const linearStatusContextKey = useAppStoreKey('linearStatusContextKey')
@@ -67,6 +70,9 @@ export function useTaskSourceProviderReadiness(
     preflightStatus.glab.authenticated === true
   const jiraChecking = jiraStatusContextKey !== providerRuntimeContextKey || !jiraStatusChecked
   const jiraConnected = !jiraChecking && jiraStatus.connected === true
+  const redmineChecking =
+    redmineStatusContextKey !== providerRuntimeContextKey || !redmineStatusChecked
+  const redmineConnected = !redmineChecking && redmineStatus.connected === true
   const linearChecking =
     linearStatusContextKey !== providerRuntimeContextKey || !linearStatusChecked
   // Normalization returns a new array, so memoize by provider contents.
@@ -99,6 +105,11 @@ export function useTaskSourceProviderReadiness(
         connected: jiraConnected,
         checking: jiraChecking,
         visible: visible.has('jira')
+      },
+      redmine: {
+        connected: redmineConnected,
+        checking: redmineChecking,
+        visible: visible.has('redmine')
       }
     }
   }, [
@@ -112,6 +123,8 @@ export function useTaskSourceProviderReadiness(
     linearSkillLoading,
     linearSkillSettled,
     linearSkillUnverifiable,
+    redmineChecking,
+    redmineConnected,
     reviewChecking,
     reviewUnavailable,
     visibleProvidersKey

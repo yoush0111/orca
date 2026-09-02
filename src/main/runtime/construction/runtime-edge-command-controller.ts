@@ -18,6 +18,7 @@ import {
   EMULATOR_COMMAND_NAMES,
   JIRA_ASYNC_COMMAND_NAMES
 } from './lazy-edge-command-bindings'
+import { RuntimeRedmineCommands } from '../runtime-redmine-commands'
 
 type PublicMethods<T> = Pick<T, keyof T>
 type BrowserSurface = Omit<PublicMethods<RuntimeBrowserCommands>, 'browserScreencast'> & {
@@ -44,6 +45,7 @@ type ViewedEmulatorCommand =
 
 export type RuntimeEdgeCommandSurface = BrowserSurface &
   PublicMethods<RuntimeJiraCommands> &
+  PublicMethods<RuntimeRedmineCommands> &
   Omit<PublicMethods<RuntimeEmulatorCommands>, ViewedEmulatorCommand> &
   Pick<EmulatorViewers, ViewedEmulatorCommand>
 
@@ -74,6 +76,7 @@ export class RuntimeEdgeCommandController {
   private emulatorPromise: Promise<RuntimeEmulatorCommands> | null = null
   private readonly emulatorHost: EmulatorHost
   private readonly emulatorViewers: EmulatorViewers
+  private readonly redmine = new RuntimeRedmineCommands()
   private readonly browser: RuntimeBrowserCommands
   private screencasts: RuntimeBrowserScreencastController | null = null
   private screencastsPromise: Promise<RuntimeBrowserScreencastController> | null = null
@@ -101,6 +104,7 @@ export class RuntimeEdgeCommandController {
         this.jiraInstance
           ? this.jiraInstance.jiraCancelGenerateIssueSummary(cancelArgs, owner)
           : { ok: true },
+      ...bindPrefixedMethods(this.redmine, 'redmine'),
       ...bindBrowserMethods(this.browser, BROWSER_COMMAND_NAMES),
       ...bindLazyAsyncMethods(() => this.loadEmulator(), EMULATOR_COMMAND_NAMES),
       // Attaches and pane closes are counted per viewer, so one person's close keeps another's stream.
