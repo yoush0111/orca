@@ -5,6 +5,8 @@ import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
 import { toDelayedUpdate } from './updater-release-delay'
 import { updateDelayDaysToMs } from '../../../shared/updater/update-delay'
+import { MAIN_RELEASE_REPO } from '../../../shared/updater/release-channel'
+import { getInstalledReleaseRepo } from './release-repo-source'
 import { createPrereleaseFallbackContext, isMissingUpdateManifestFailure } from './updater-fallback'
 import { releaseSelectionPolicy } from './updater-release-policy'
 import { ReleaseFeedPreflightError, type CheckFailureSource } from '../lifecycle/updater-state'
@@ -224,6 +226,14 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
         `[updater] release ${releaseDelay.heldRelease.tag} held by ${delayDays}-day update delay`
       )
       return 'not-available'
+    }
+    const releaseRepo = getInstalledReleaseRepo()
+    if (releaseRepo !== MAIN_RELEASE_REPO) {
+      // Why: fork releases are `-personal` prereleases on their own repo, so upstream's stable-tag pin never matches.
+      const url = `https://github.com/${releaseRepo}/releases/latest/download`
+      console.info(`[updater] fork release feed fallback: current=${currentVersion} → ${url}`)
+      autoUpdater.setFeedURL({ provider: 'generic', url })
+      return 'ready'
     }
     const { tag: stableTag, daemonProtocolHeldTag } =
       await fetchLatestStableReleaseTag(currentVersion)
