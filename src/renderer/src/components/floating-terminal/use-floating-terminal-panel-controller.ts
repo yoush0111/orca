@@ -18,6 +18,7 @@ import { useFloatingTerminalPanelLocalState } from './state/use-floating-termina
 import { useFloatingTerminalPanelMaximize } from './geometry/use-floating-terminal-panel-maximize'
 import { useFloatingTerminalPanelShortcuts } from './shortcuts/use-floating-terminal-panel-shortcuts'
 import { useFloatingTerminalPanelStoreState } from './state/use-floating-terminal-panel-store-state'
+import { useFloatingTerminalPanelTasksView } from './use-floating-terminal-panel-tasks-view'
 import { useFloatingTerminalShortcutDetails } from './shortcuts/use-floating-terminal-shortcut-details'
 
 export function useFloatingTerminalPanelController({
@@ -77,6 +78,7 @@ export function useFloatingTerminalPanelController({
     ...maximize
   })
   const orchestrationDismissal = useFloatingTerminalOrchestrationDismissal(localState)
+  const tasksView = useFloatingTerminalPanelTasksView(items)
 
   return {
     open,
@@ -93,6 +95,7 @@ export function useFloatingTerminalPanelController({
     ...maximize,
     ...shortcuts,
     ...dragActions,
-    ...orchestrationDismissal
+    ...orchestrationDismissal,
+    ...tasksView
   }
 }
