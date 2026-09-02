@@ -2,7 +2,9 @@ import React, { Suspense } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
+import type { TaskPageRedmineStateModel } from '../use-task-page-redmine-state'
 import { TaskPageFrame } from './Frame'
+import { TaskPageRedmineConnectDialog } from './redmine/ConnectDialog'
 
 type TaskDialogProps = { model: TaskPageComposerActionsModel }
 
@@ -85,7 +87,7 @@ function DeferredTaskDialog({
 export function TaskPageSurface({
   model
 }: {
-  model: TaskPageComposerActionsModel
+  model: TaskPageRedmineStateModel
 }): React.JSX.Element {
   return (
     <div
@@ -131,6 +133,8 @@ export function TaskPageSurface({
         Dialog={LazyJiraConnectDialog}
         model={model}
       />
+
+      <TaskPageRedmineConnectDialog model={model} />
     </div>
   )
 }
