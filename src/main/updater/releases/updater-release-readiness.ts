@@ -10,11 +10,15 @@ import { readManifestDaemonProtocolVersion } from '../../../shared/updater/daemo
 import { isWindowsArm64 } from '../../windows-arm64'
 import { compareVersions, isValidVersion } from './updater-fallback'
 import { raceWithAbort, type DatedReleaseTag } from './updater-release-delay'
+import { getInstalledReleaseRepo } from './release-repo-source'
 
-const ATOM_FEED_URL = 'https://github.com/stablyai/orca/releases.atom'
 // Atom includes stable and prerelease tags without channel filtering.
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g
-const TAG_HREF_RE = /href="https:\/\/github\.com\/stablyai\/orca\/releases\/tag\/([^"]+)"/
+function buildTagHrefRe(): RegExp {
+  // GitHub owner/repo names only ever add `.` to the URL's regex-special chars.
+  const base = getReleasesBaseUrl().replaceAll('.', '\\.')
+  return new RegExp(`href="${base}/tag/([^"]+)"`)
+}
 const ENTRY_UPDATED_RE = /<updated>([^<]+)<\/updated>/
 let inFlightFeedFetch: Promise<DatedReleaseTag[] | null> | null = null
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
@@ -31,14 +35,16 @@ export async function fetchReleaseFeedTags(
   }
   const load = (async (): Promise<DatedReleaseTag[] | null> => {
     try {
-      const res = await net.fetch(ATOM_FEED_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
+      const res = await net.fetch(`${getReleasesBaseUrl()}.atom`, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+      })
       if (!res.ok) {
         return null
       }
       const body = await res.text()
       const tags: DatedReleaseTag[] = []
       for (const entry of body.matchAll(ENTRY_RE)) {
-        const tag = entry[1].match(TAG_HREF_RE)?.[1]
+        const tag = entry[1].match(buildTagHrefRe())?.[1]
         if (!tag) {
           continue
         }
@@ -63,11 +69,14 @@ export async function fetchReleaseFeedTags(
   return raceWithAbort(load, signal)
 }
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
+export function getReleasesBaseUrl(): string {
+  return `https://github.com/${getInstalledReleaseRepo()}/releases`
+}
+
 export function getReleaseDownloadUrl(tag: string): string {
-  return `${RELEASES_DOWNLOAD_BASE}/${encodeURIComponent(tag)}`
+  return `${getReleasesBaseUrl()}/download/${encodeURIComponent(tag)}`
 }
 
 function getPlatformManifestName(): string {
@@ -195,7 +204,7 @@ async function getReleaseAssetReadiness(
     forceManualRedirect ||
     (process.platform === 'win32' &&
       (isRelativeAsset ||
-        /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)))
+        assetName.toLowerCase().startsWith(`${getReleasesBaseUrl()}/download/`.toLowerCase())))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName
