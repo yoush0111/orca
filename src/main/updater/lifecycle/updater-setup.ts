@@ -25,6 +25,7 @@ import type { TeamRestartOptions } from '../install/required-team-restart'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
 import { LinuxPackageRecoveryActions } from '../linux-package/updater-package-recovery'
+import { getInstalledReleaseRepo } from '../releases/release-repo-source'
 import { configureMacShipItScheduling } from '../mac-install/macos-shipit-scheduling'
 import type { UpdateNudgeStore } from '../nudges/update-nudge-campaign'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
@@ -259,7 +260,7 @@ export class UpdaterSetup {
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (feed.source === 'release') {
-      feed.pointAt('https://github.com/stablyai/orca/releases/latest/download')
+      feed.pointAt(`https://github.com/${getInstalledReleaseRepo()}/releases/latest/download`)
     }
     if (this.isInitialized) {
       return
