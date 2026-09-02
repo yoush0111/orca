@@ -112,7 +112,7 @@ export function useWorkspaceIdentityState(
   )
 
   const [branchNameOverride, updateBranchNameOverride] = useState<string | undefined>(
-    initialLinearBranchName
+    initialLinkedBranchName
   )
   const [branchIntent, setBranchIntent] = useState<CreateWorktreeArgs['branchIntent']>()
   const setBranchNameOverride = useCallback((value: SetStateAction<string | undefined>) => {
@@ -125,7 +125,7 @@ export function useWorkspaceIdentityState(
   )
 
   const [branchNameOverridePreservesNameEdits, setBranchNameOverridePreservesNameEdits] = useState(
-    Boolean(initialLinearBranchName)
+    Boolean(initialLinkedBranchName)
   )
 
   const [smartNameMode, setSmartNameMode] = useState<SmartNameMode>('smart')
