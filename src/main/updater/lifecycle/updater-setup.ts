@@ -22,6 +22,7 @@ import type {
 } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
+import { getInstalledReleaseRepo } from '../releases/release-repo-source'
 import { registerAutoUpdaterHandlers } from '../updater-events'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
@@ -227,7 +228,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL(
-        getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
+        getGenericUpdateFeedOptions(
+          `https://github.com/${getInstalledReleaseRepo()}/releases/latest/download`
+        )
       )
     }
     if (this.autoUpdaterInitialized) {

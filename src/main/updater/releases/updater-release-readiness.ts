@@ -8,14 +8,18 @@ import type { RemoteServerUpdateInstallMode } from '../../../shared/remote-runti
 import { readManifestDaemonProtocolVersion } from '../../../shared/updater/daemon-protocol-downgrade'
 import { isWindowsArm64 } from '../../windows-arm64'
 import { raceWithAbort } from './updater-release-delay'
+import { getInstalledReleaseRepo } from './release-repo-source'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
+export function getReleasesBaseUrl(): string {
+  return `https://github.com/${getInstalledReleaseRepo()}/releases`
+}
+
 export function getReleaseDownloadUrl(tag: string): string {
-  return `${RELEASES_DOWNLOAD_BASE}/${encodeURIComponent(tag)}`
+  return `${getReleasesBaseUrl()}/download/${encodeURIComponent(tag)}`
 }
 
 function getPlatformManifestName(): string {
@@ -143,7 +147,7 @@ async function getReleaseAssetReadiness(
     forceManualRedirect ||
     (process.platform === 'win32' &&
       (isRelativeAsset ||
-        /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)))
+        assetName.toLowerCase().startsWith(`${getReleasesBaseUrl()}/download/`.toLowerCase())))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName
