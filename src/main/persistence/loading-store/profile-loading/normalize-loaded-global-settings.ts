@@ -206,6 +206,7 @@ export function normalizeLoadedGlobalSettings(
       : defaults.settings.defaultTaskViewPreset,
     visibleTaskProviders: taskProviderSettings.visibleTaskProviders,
     visibleTaskProvidersDefaultedForJira: true,
+    visibleTaskProvidersDefaultedForRedmine: true,
     terminalShortcutPolicy: normalizeTerminalShortcutPolicy(
       parsed.settings?.terminalShortcutPolicy
     ),

@@ -22,6 +22,7 @@ import { useFloatingTerminalPanelLocalState } from './state/use-floating-termina
 import { useFloatingTerminalPanelMaximize } from './geometry/use-floating-terminal-panel-maximize'
 import { useFloatingTerminalPanelShortcuts } from './shortcuts/use-floating-terminal-panel-shortcuts'
 import { useFloatingTerminalPanelStoreState } from './state/use-floating-terminal-panel-store-state'
+import { useFloatingTerminalPanelTasksView } from './use-floating-terminal-panel-tasks-view'
 import { useFloatingTerminalShortcutDetails } from './shortcuts/use-floating-terminal-shortcut-details'
 
 export function useFloatingTerminalPanelController({
@@ -118,6 +119,7 @@ export function useFloatingTerminalPanelController({
       commitUserBounds()
     }
   }, [commitUserBounds, dragRef, open])
+  const tasksView = useFloatingTerminalPanelTasksView(activeTabId)
 
   return {
     open,
@@ -134,6 +136,7 @@ export function useFloatingTerminalPanelController({
     ...maximize,
     ...shortcuts,
     ...dragActions,
-    ...orchestrationDismissal
+    ...orchestrationDismissal,
+    ...tasksView
   }
 }
