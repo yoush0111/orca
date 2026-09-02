@@ -38,7 +38,7 @@ export type ResolvedDefaultReleaseFeed =
       delayedUpdate: DelayedUpdate | null
       prereleaseFallback: ReturnType<typeof createPrereleaseFallbackContext> | null
       lastGoodTag: string | null
-      source: 'newer' | 'last-good' | 'stable-fallback'
+      source: 'newer' | 'last-good' | 'stable-fallback' | 'fork'
     }
   | {
       kind: 'not-available'
