@@ -16,14 +16,18 @@ import {
   type LinuxPackageType
 } from '../linux-package/linux-update-package-type'
 import { raceWithAbort } from './updater-release-delay'
+import { getInstalledReleaseRepo } from './release-repo-source'
 
 const inFlightAssetHeads = new Map<string, Promise<ReleaseReadiness>>()
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
+export function getReleasesBaseUrl(): string {
+  return `https://github.com/${getInstalledReleaseRepo()}/releases`
+}
+
 export function getReleaseDownloadUrl(tag: string): string {
-  return `${RELEASES_DOWNLOAD_BASE}/${encodeURIComponent(tag)}`
+  return `${getReleasesBaseUrl()}/download/${encodeURIComponent(tag)}`
 }
 
 export function getPlatformManifestName(): string {

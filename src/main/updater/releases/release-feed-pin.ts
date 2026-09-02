@@ -75,7 +75,9 @@ export class ReleaseFeedPin {
       const label =
         resolved.source === 'stable-fallback'
           ? `stable fallback feed pinned: current=${currentVersion}`
-          : `release feed pinned: current=${currentVersion} includePrerelease=${resolved.includePrerelease}`
+          : resolved.source === 'fork'
+            ? `fork release feed fallback: current=${currentVersion}`
+            : `release feed pinned: current=${currentVersion} includePrerelease=${resolved.includePrerelease}`
       console.info(`[updater] ${label} → ${resolved.url}`)
     }
     teamRules.pinApprovedFeed(resolved.url, team, resolved.tags)
