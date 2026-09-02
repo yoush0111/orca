@@ -2,7 +2,7 @@ import type { ComposerGroups } from '../composer-groups'
 import { useCallback, useMemo, useState } from 'react'
 import { getWorkspaceSourceProvider } from '../../../../../shared/new-workspace/workspace-source'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
-import { getLinearLinkedWorkItemBranchName } from '@/lib/work-items/linear/linear-linked-work-item'
+import { getLinkedWorkItemBranchNameOverride } from '@/lib/linked-work-item-branch-name'
 import {
   type TaskSourceContext,
   buildTaskSourceContextFromRepo,
