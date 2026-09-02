@@ -3,6 +3,7 @@ import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import type { TaskPageGroups } from './task-page-groups'
 import { TaskPageFrame } from './Frame'
+import { TaskPageRedmineConnectDialog } from './redmine/ConnectDialog'
 
 const LazyGitHubIssueDialog = lazyWithRetry(
   () =>

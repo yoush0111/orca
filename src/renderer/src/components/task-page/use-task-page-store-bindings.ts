@@ -56,6 +56,8 @@ export function useTaskPageStoreBindings() {
   const preflightDescribesDesktop = !isEnvironmentRuntimeContextKey(expectedPreflightContextKey)
   const linearStatusReady = linearStatusCurrent && linearStatusChecked
   const jiraStatusReady = jiraStatusCurrent && jiraStatusChecked
+  const redmineStatusReady =
+    redmineStatusContextKey === providerRuntimeContextKey && redmineStatusChecked
   const linearConnected = linearStatusCurrent && linearStatus.connected
   const jiraConnected = jiraStatusCurrent && jiraStatus.connected
   const submitShortcutLabel = getScreenSubmitShortcutLabel()
