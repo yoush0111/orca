@@ -43,6 +43,7 @@ export function useTaskPageSourceDisplay(
   const linearWorkspaceName =
     selectedLinearWorkspace?.organizationName ?? selectedLinearWorkspace?.id ?? null
   const jiraSiteName = selectedJiraSite?.displayName ?? selectedJiraSite?.siteUrl ?? null
+  const redmineBaseUrl = redmineStatus.connection?.baseUrl ?? null
   // Why the catalog dep: it changes with the language, and the summary's own copy is translated too.
   const taskSourceContextSummary = useMemo(() => {
     const providerLabel =
@@ -55,7 +56,7 @@ export function useTaskPageSourceDisplay(
         hostLabelById
       })
     }
-    if (taskSource === 'linear' || taskSource === 'jira') {
+    if (taskSource === 'linear' || taskSource === 'jira' || taskSource === 'redmine') {
       return getTaskSourceContextSummary({
         provider: taskSource,
         providerLabel,
@@ -63,7 +64,8 @@ export function useTaskPageSourceDisplay(
         accountHostId: accountBackedTaskSourceHostId,
         hostLabelById,
         linearWorkspaceName,
-        jiraSiteName
+        jiraSiteName,
+        redmineBaseUrl
       })
     }
     return getTaskSourceContextSummary({
@@ -90,6 +92,7 @@ export function useTaskPageSourceDisplay(
     hostRegistryById,
     jiraSiteName,
     linearWorkspaceName,
+    redmineBaseUrl,
     selectedRepos.length,
     sourceOptions,
     taskSource,
