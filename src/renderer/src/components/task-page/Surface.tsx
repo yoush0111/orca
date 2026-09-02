@@ -1,4 +1,5 @@
 import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
+import type { TaskPageRedmineStateModel } from '../use-task-page-redmine-state'
 import { TaskPageFrame } from './Frame'
 import { TaskPageGitHubIssueDialog } from './github/issue-creation/IssueDialog'
 import { TaskPageLinearProjectDialog } from './linear/creation/ProjectDialog'
@@ -7,10 +8,11 @@ import { TaskPageJiraIssueDialog } from './jira/creation/IssueDialog'
 import { TaskPageGitLabDialog } from './gitlab/Dialog'
 import { TaskPageLinearConnectDialog } from './linear/ConnectDialog'
 import { TaskPageJiraConnectDialog } from './jira/ConnectDialog'
+import { TaskPageRedmineConnectDialog } from './redmine/ConnectDialog'
 export function TaskPageSurface({
   model
 }: {
-  model: TaskPageComposerActionsModel
+  model: TaskPageRedmineStateModel
 }): React.JSX.Element {
   return (
     <div
@@ -32,6 +34,8 @@ export function TaskPageSurface({
       <TaskPageLinearConnectDialog model={model} />
 
       <TaskPageJiraConnectDialog model={model} />
+
+      <TaskPageRedmineConnectDialog model={model} />
     </div>
   )
 }
