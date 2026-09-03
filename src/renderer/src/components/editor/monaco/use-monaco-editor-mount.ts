@@ -7,6 +7,7 @@ import { toEditorModelUri } from '../model-lifetime/identity/editor-model-uri'
 import { withProgrammaticContentSync } from '../model-lifetime/buffer-text/monaco-programmatic-sync'
 import { createMarkdownDocLinkDecorationController } from '../markdown-source-tools/monaco/monaco-markdown-doc-link-decorations'
 import { ensureMarkdownDocCompletionProvider } from '../markdown-source-tools/monaco/monaco-markdown-doc-completions'
+import { createImportGotoDefinitionLinkProvider } from '../monaco-import-goto-definition'
 import { clampMonacoAutoHeight } from './monaco-auto-height'
 import { installMonacoE2EProbe } from './monaco-e2e-probe'
 import { modelRevealPosition } from './monaco-reveal-range'
@@ -108,6 +109,10 @@ export function useMonacoEditorMount(params: MonacoEditorMountParams): OnMount {
         editorInstance,
         () => languageRef.current
       )
+      const importGotoDefinitionLinkProvider = createImportGotoDefinitionLinkProvider(
+        editorInstance,
+        () => ({ filePath, relativePath: propsRef.current.relativePath, worktreeId })
+      )
       ensureMarkdownDocCompletionProvider(monaco)
       updateMarkdownCompletionDocuments()
 
@@ -204,6 +209,7 @@ export function useMonacoEditorMount(params: MonacoEditorMountParams): OnMount {
         scrollStateSub.dispose()
         gutterMouseDownSub.dispose()
         disposeInputBindings()
+        importGotoDefinitionLinkProvider.dispose()
         autoHeightSub?.dispose()
         if (autoHeightFrame !== null) {
           window.cancelAnimationFrame(autoHeightFrame)
