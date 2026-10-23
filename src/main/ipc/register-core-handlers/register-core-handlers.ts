@@ -122,7 +122,7 @@ export async function registerCoreHandlers(
     registerLazySecondaryIpcHandlers(store, stats, runtime, keybindings)
     registerLazyLinearHandlers()
     registerLazyJiraHandlers(store, commitMessageAgentEnv)
-    registerRedmineHandlers()
+    registerRedmineHandlers(store)
     if (crashReports) {
       registerLazyCrashReportingHandlers(crashReports)
     }

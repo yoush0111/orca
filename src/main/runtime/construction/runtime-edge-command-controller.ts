@@ -190,7 +190,7 @@ export class RuntimeEdgeCommandController {
   private emulatorPromise: Promise<RuntimeEmulatorCommands> | null = null
   private readonly emulatorHost: EmulatorHost
   private readonly emulatorViewers: EmulatorViewers
-  private readonly redmine = new RuntimeRedmineCommands()
+  private readonly redmine: RuntimeRedmineCommands
   private readonly browser: RuntimeBrowserCommands
   private screencasts: RuntimeBrowserScreencastController | null = null
   private screencastsPromise: Promise<RuntimeBrowserScreencastController> | null = null
@@ -200,6 +200,7 @@ export class RuntimeEdgeCommandController {
   constructor(args: {
     browserHost: RuntimeBrowserCommandHost
     jiraHost: ConstructorParameters<typeof RuntimeJiraCommands>[0]
+    redmineHost: ConstructorParameters<typeof RuntimeRedmineCommands>[0]
     screencast: Omit<ScreencastDependencies, 'getCommands'>
     emulatorHost: EmulatorHost
     getBrowserCommands?: () => RuntimeBrowserCommands
@@ -207,6 +208,7 @@ export class RuntimeEdgeCommandController {
     this.jiraHost = args.jiraHost
     this.emulatorHost = args.emulatorHost
     this.emulatorViewers = new EmulatorViewers(args.emulatorHost, () => this.loadEmulator())
+    this.redmine = new RuntimeRedmineCommands(args.redmineHost)
     this.browser = createRuntimeBrowserCommands(args.browserHost)
     this.screencastDeps = {
       ...args.screencast,
