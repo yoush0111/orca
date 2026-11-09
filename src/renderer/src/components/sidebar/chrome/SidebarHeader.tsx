@@ -126,16 +126,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
       reorderable={reorderable ?? collapsible}
       flushTop={flushTop}
       fold={fold}
-      tourTarget={groupBy === 'repo' && !inboxShowing ? 'projects-collapse-all' : undefined}
-      // Removing the portal target also dismisses the collapse-all tour when folded.
-      titleAccessory={
-        projectsCollapsed ? null : (
-          <div
-            ref={projectsCollapseTarget}
-            className="relative flex shrink-0 items-center empty:hidden"
-          />
-        )
-      }
       summary={
         inboxShowing ? (
           <span ref={activityCountTarget} className="flex shrink-0 items-center empty:hidden" />
@@ -204,6 +194,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
               </Popover>
             )
           }
+          // Removing the portal target also dismisses the collapse-all tour when folded.
+          projectsCollapseTarget={projectsCollapsed ? undefined : projectsCollapseTarget}
+          projectsCollapseTourTarget={groupBy === 'repo' && !inboxShowing && !projectsCollapsed}
         />
       }
     />
