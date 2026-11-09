@@ -14,6 +14,7 @@ export function SectionCollapseAllButton({
   expandLabel,
   shortcut,
   announcing = false,
+  alwaysVisible = false,
   toggleAttributes
 }: {
   allCollapsed: boolean
@@ -24,6 +25,8 @@ export function SectionCollapseAllButton({
   shortcut?: ShortcutKeyComboDetails
   /** A tour points at it, so it stays shown without hover. */
   announcing?: boolean
+  /** Sits among the header actions, so it is shown without hover. */
+  alwaysVisible?: boolean
   /** Marks the wrapper for tours and tests, e.g. `{ 'data-projects-collapse-toggle': '' }`. */
   toggleAttributes?: Record<`data-${string}`, string>
 }): React.JSX.Element {
@@ -39,10 +42,12 @@ export function SectionCollapseAllButton({
           className={cn(
             // Why: the slot keeps its width at rest so revealing it on hover never shifts the title.
             'flex w-6 shrink-0 text-muted-foreground/80 transition-opacity',
-            'can-hover:pointer-events-none can-hover:opacity-0',
-            'can-hover:group-hover/sidebar-header:pointer-events-auto can-hover:group-hover/sidebar-header:opacity-100',
-            'can-hover:focus-within:pointer-events-auto can-hover:focus-within:opacity-100',
-            announcing && 'can-hover:pointer-events-auto can-hover:opacity-100'
+            !alwaysVisible && [
+              'can-hover:pointer-events-none can-hover:opacity-0',
+              'can-hover:group-hover/sidebar-header:pointer-events-auto can-hover:group-hover/sidebar-header:opacity-100',
+              'can-hover:focus-within:pointer-events-auto can-hover:focus-within:opacity-100',
+              announcing && 'can-hover:pointer-events-auto can-hover:opacity-100'
+            ]
           )}
         >
           <TooltipTrigger asChild>
@@ -53,11 +58,14 @@ export function SectionCollapseAllButton({
               aria-label={label}
               onClick={onToggle}
             >
-              <Icon className="size-2.5" />
+              <Icon
+                className={alwaysVisible ? 'size-3.5' : 'size-2.5'}
+                strokeWidth={alwaysVisible ? 2.25 : undefined}
+              />
             </Button>
           </TooltipTrigger>
         </span>
-        <TooltipContent side="top" sideOffset={4}>
+        <TooltipContent side={alwaysVisible ? 'bottom' : 'top'} sideOffset={alwaysVisible ? 6 : 4}>
           <span className="flex items-center gap-2">
             {label}
             {shortcut ? <ShortcutKeyCombo {...shortcut} /> : null}
