@@ -96,13 +96,17 @@ export function SidebarHeaderActions({
   onWorkspaceBoardMenuOpenChange,
   agentsViewActive = false,
   inboxShowing = false,
-  activityOptionsTarget
+  activityOptionsTarget,
+  projectsCollapseTarget,
+  projectsCollapseTourTarget = false
 }: {
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   agentsViewActive?: boolean
   /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
   inboxShowing?: boolean
   activityOptionsTarget?: React.Ref<HTMLDivElement>
+  projectsCollapseTarget?: React.Ref<HTMLDivElement>
+  projectsCollapseTourTarget?: boolean
 }): React.JSX.Element {
   const openMenusRef = useRef({ options: false, addProject: false })
   const [optionsOpen, setOptionsOpen] = useState(false)
@@ -148,6 +152,14 @@ export function SidebarHeaderActions({
       </div>
       {inboxShowing ? null : (
         <>
+          {/* WorktreeList portals the collapse-all toggle here; it owns the rendered project rows. */}
+          <div
+            ref={projectsCollapseTarget}
+            className="flex shrink-0 items-center empty:hidden"
+            data-contextual-tour-target={
+              projectsCollapseTourTarget ? 'projects-collapse-all' : undefined
+            }
+          />
           <div
             className={cn(
               'flex shrink-0 items-center',
