@@ -112,7 +112,9 @@ export function SidebarHeaderActions({
   activityOptionsTarget,
   projectScoped = false,
   windowScoped = false,
-  activityBell
+  activityBell,
+  projectsCollapseTarget,
+  projectsCollapseTourTarget = false
 }: {
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   agentsViewActive?: boolean
@@ -123,6 +125,8 @@ export function SidebarHeaderActions({
   windowScoped?: boolean
   /** Always-visible activity bell, placed beside New workspace so hover-only controls leave no gap. */
   activityBell?: React.ReactNode
+  projectsCollapseTarget?: React.Ref<HTMLDivElement>
+  projectsCollapseTourTarget?: boolean
 }): React.JSX.Element {
   const hideAddProject = projectScoped || windowScoped
   const openMenusRef = useRef({ options: false, addProject: false })
@@ -174,6 +178,14 @@ export function SidebarHeaderActions({
       </div>
       {inboxShowing ? null : (
         <>
+          {/* WorktreeList portals the collapse-all toggle here; it owns the rendered project rows. */}
+          <div
+            ref={projectsCollapseTarget}
+            className="flex shrink-0 items-center empty:hidden"
+            data-contextual-tour-target={
+              projectsCollapseTourTarget ? 'projects-collapse-all' : undefined
+            }
+          />
           {/* The activity view lists agents, not projects. */}
           {hideAddProject || agentsViewActive ? null : (
             <div className={cn('flex shrink-0 items-center', reveal)}>
