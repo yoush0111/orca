@@ -865,6 +865,13 @@ import {
   RepoSparsePresetSave,
   RepoUpdate
 } from './projects/repo-params'
+import {
+  RedmineConnect,
+  RedmineIssueId,
+  RedmineIssueNote,
+  RedmineIssueQuery,
+  RedmineWeeklyReportQuery
+} from './redmine-params'
 import { ReferenceFind, ReferenceList } from './references/reference-params'
 import { BrowserTarget, ExpectUrlBrowserTarget } from './rpc-param-primitives'
 import {
@@ -2197,6 +2204,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.list': null,
   'projectHostSetup.setupExistingFolder': ProjectHostSetupExistingFolder,
   'projectHostSetup.update': ProjectHostSetupUpdate,
+  'redmine.connect': RedmineConnect,
+  'redmine.disconnect': null,
+  'redmine.issueAddNote': RedmineIssueNote,
+  'redmine.issueShow': RedmineIssueId,
+  'redmine.listIssues': RedmineIssueQuery,
+  'redmine.listProjects': null,
+  'redmine.listStatuses': null,
+  'redmine.status': null,
+  'redmine.testConnection': null,
+  'redmine.weeklyReport': RedmineWeeklyReportQuery,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
   'repo.add': RepoPath,
