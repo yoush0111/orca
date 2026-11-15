@@ -37,7 +37,12 @@ function BranchReusePreview({
         onSmartGitLabItemSelect={() => {}}
         onSmartBranchSelect={() => {}}
         onSmartLinearIssueSelect={() => {}}
-        smartNameSelection={buildWorkspaceSourceSelection({ linkedWorkItem: null, baseBranch })}
+        smartNameSelection={
+          buildWorkspaceSourceSelection({
+            linkedWorkItem: null,
+            baseBranch
+          }) as SmartWorkspaceNameSelection | null
+        }
         onClearSmartNameSelection={() => {}}
         selectedRepoRequiresConnection={false}
         selectedRepoIsGit
