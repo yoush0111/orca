@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   persistFloatingTerminalPanelTasksView,
   readPersistedFloatingTerminalPanelViewState
-} from './floating-terminal-panel-view-state'
+} from './state/floating-terminal-panel-view-state'
 
 export function useFloatingTerminalPanelTasksView(activeTabId: string | null) {
   const [tasksViewOpen, setTasksViewOpen] = useState(
