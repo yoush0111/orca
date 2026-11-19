@@ -28,6 +28,8 @@ type MainOwnedUIState =
   | 'hiddenWslMovedProjectKeys'
   // Teammates' own Activity marks: written only through agentActivity.mark on the host.
   | 'teammateActivityMarks'
+  // Native folder pickers run only in the desktop main process.
+  | 'lastProjectPickerParent'
 const _uiUpdateParity: AssertNoMissingKeys<
   Omit<PersistedUIState, MainOwnedUIState>,
   z.infer<UiUpdateFieldsSchema>
