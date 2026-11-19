@@ -1,6 +1,7 @@
 import { broadcastWhenWslDistroRunning } from './preflight/preflight-wsl-refusal-retry'
 import type { BrowserWindow } from 'electron'
 import { ipcMain } from 'electron'
+import { dirname } from 'node:path'
 import type { Store } from '../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from './lazy-ipc-handle-group'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -35,8 +36,9 @@ export function registerRepoHandlers(
       await import('./repos/repo-folder-picker-handlers')
     registerRepoFolderPickerHandlers(
       () => mainWindow,
-      () => newestLocalProjectParent(store.getRepos()),
-      ipc
+      () => store.getUI().lastProjectPickerParent ?? newestLocalProjectParent(store.getRepos()),
+      ipc,
+      (firstPath) => store.updateUI({ lastProjectPickerParent: dirname(firstPath) })
     )
   })
 }
