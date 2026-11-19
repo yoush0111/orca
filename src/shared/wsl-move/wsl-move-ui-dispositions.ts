@@ -160,6 +160,7 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'onboardingSettled',
   'launchesSinceOnboardingClosed',
   'onboardingLastLaunchId',
+  'lastProjectPickerParent',
   'updateReassuranceSeen',
   'seenMacosUpdateRequirement',
   'setupGuideSidebarDismissed',
