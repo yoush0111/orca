@@ -27,7 +27,8 @@ export function newestLocalProjectParent(repos: Repo[]): string | undefined {
 export function registerRepoFolderPickerHandlers(
   getMainWindow: () => BrowserWindow | null,
   getDefaultPath: (event: IpcMainInvokeEvent) => Promise<string | undefined> | string | undefined,
-  ipc: Pick<typeof ipcMain, 'handle'> = ipcMain
+  ipc: Pick<typeof ipcMain, 'handle'> = ipcMain,
+  onPicked?: (firstPath: string) => void
 ): void {
   let pickerInFlight = false
   const pick = async (event: IpcMainInvokeEvent, multi: boolean) => {
@@ -49,7 +50,13 @@ export function registerRepoFolderPickerHandlers(
         { defaultPath, properties },
         resolveSenderWindow(event.sender) ?? getMainWindow()
       )
-      return result.canceled ? [] : result.filePaths
+      if (result.canceled) {
+        return []
+      }
+      if (result.filePaths[0]) {
+        onPicked?.(result.filePaths[0])
+      }
+      return result.filePaths
     } finally {
       pickerInFlight = false
     }
