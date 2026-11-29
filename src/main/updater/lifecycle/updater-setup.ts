@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Why: the fork feed repo branch pushes this upstream file past the limit; splitting it would conflict on every rebase. */
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
