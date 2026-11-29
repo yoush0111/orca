@@ -164,16 +164,16 @@
     {
       "name": "orca-redmine",
       "sourcePath": "skills/orca-redmine",
-      "packageDigest": "1343e5e3c761b6480dd8592463c26c34483b2742384f1655071cc28eb7dbda75",
+      "packageDigest": "f6ba8bfe3c1dae3f51d3d26fe3b3dc195c2fa00060f38188a077b3b0b30da330",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2980,
+          "size": 3246,
           "executable": false,
           "classification": "text",
-          "exactSha256": "60aa9a7f6dbaa70e8b89f184366eb39ac7ac73b955508c2a0748f1fba5c85d88",
-          "textNormalizedSha256": "60aa9a7f6dbaa70e8b89f184366eb39ac7ac73b955508c2a0748f1fba5c85d88",
-          "identitySha256": "60aa9a7f6dbaa70e8b89f184366eb39ac7ac73b955508c2a0748f1fba5c85d88"
+          "exactSha256": "c2e1a6b1d63fb81f7c705618ad8f03db0b90d82b67ce90c2d178d1bf7b0a4382",
+          "textNormalizedSha256": "c2e1a6b1d63fb81f7c705618ad8f03db0b90d82b67ce90c2d178d1bf7b0a4382",
+          "identitySha256": "c2e1a6b1d63fb81f7c705618ad8f03db0b90d82b67ce90c2d178d1bf7b0a4382"
         }
       ]
     },
