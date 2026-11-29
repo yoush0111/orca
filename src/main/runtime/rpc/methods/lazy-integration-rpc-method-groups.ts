@@ -96,6 +96,7 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
     ['jira.'],
     async () => (await import('./integrations/jira/jira')).JIRA_METHODS
   ),
+  prefixRpcMethodGroup(['redmine.'], async () => (await import('./redmine')).REDMINE_METHODS),
   prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS
