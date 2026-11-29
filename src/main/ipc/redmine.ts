@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
@@ -115,7 +115,12 @@ export function registerRedmineHandlers(store: { getRepos(): readonly WeeklyRepo
   // HTML + plain text: Slack keeps nested lists and links from the HTML flavor.
   ipcMain.handle('redmine:copyWeeklyReportForSlack', async (_event, markdown?: unknown) => {
     const text = RedmineWeeklyReportMarkdown.parse(markdown)
-    clipboard.write({ html: weeklyReportMarkdownToHtml(text), text })
+    await clipboard.write([
+      new ClipboardItem({
+        'text/html': new Blob([weeklyReportMarkdownToHtml(text)], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      })
+    ])
   })
 
   ipcMain.handle('redmine:agentSkillStatus', async () => getRedmineAgentSkillStatus())
