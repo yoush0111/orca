@@ -109,6 +109,7 @@ jobs:
       - run: pnpm run build:computer-macos
       - run: pnpm run build:keyboard-layout-macos
       - run: pnpm run build:notification-status-macos
+      - run: pnpm run build:menu-bar-macos
       - run: pnpm run ensure:electron-runtime
       - run: pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg:${{ matrix.arch }} zip:${{ matrix.arch }} --publish never
       - name: 업데이트 피드 검증
