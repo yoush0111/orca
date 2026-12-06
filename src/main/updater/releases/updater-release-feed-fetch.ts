@@ -8,7 +8,7 @@ import { FETCH_TIMEOUT_MS, getReleasesBaseUrl } from './updater-release-readines
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g
 function buildTagHrefRe(): RegExp {
   // GitHub owner/repo names only ever add `.` to the URL's regex-special chars.
-  const base = getReleasesBaseUrl().replaceAll('.', '\.')
+  const base = getReleasesBaseUrl().replaceAll('.', '\\.')
   return new RegExp(`href="${base}/tag/([^"]+)"`)
 }
 const ENTRY_UPDATED_RE = /<updated>([^<]+)<\/updated>/
