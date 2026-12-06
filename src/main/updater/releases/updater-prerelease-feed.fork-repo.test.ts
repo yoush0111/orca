@@ -58,13 +58,11 @@ describe('fork release feed', () => {
   it('reads the atom feed and manifests from the fork repo', async () => {
     netFetchMock.mockImplementation((url: string) => {
       if (url === `https://github.com/${FORK_REPO}/releases.atom`) {
-        return Promise.resolve({
-          ok: true,
-          text: () =>
-            Promise.resolve(
-              `<feed><entry><link href="https://github.com/${FORK_REPO}/releases/tag/v1.2.3"/></entry></feed>`
-            )
-        })
+        return Promise.resolve(
+          new Response(
+            `<feed><entry><link href="https://github.com/${FORK_REPO}/releases/tag/v1.2.3"/></entry></feed>`
+          )
+        )
       }
       if (url.endsWith('.yml')) {
         return Promise.resolve({
