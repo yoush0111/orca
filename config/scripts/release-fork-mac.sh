@@ -53,7 +53,8 @@ pnpm run build:computer-macos
 pnpm run build:keyboard-layout-macos
 pnpm run build:notification-status-macos
 pnpm run ensure:electron-runtime
-pnpm exec electron-builder --config config/electron-builder.config.cjs --mac "${ARCH_ARGS[@]}" --publish never
+pnpm exec electron-builder --config config/electron-builder.config.cjs --mac "${ARCH_ARGS[@]}" --publish never -c.mac.identity=-
+codesign --verify --deep --strict --verbose=2 dist/mac*/Orca.app
 
 echo "== 4/5 산출물 검증 =="
 # Why: mac은 app-update.yml이 Contents/Resources 아래에 박힌다 (win-unpacked/resources 아님).
