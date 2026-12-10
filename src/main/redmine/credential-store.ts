@@ -109,7 +109,7 @@ export async function saveConnection(
 }
 
 /** Throws CredentialDecryptionError when a stored key cannot be decrypted. */
-export function readApiKey(): string | null {
+export async function readApiKey(): Promise<string | null> {
   if (cachedApiKey !== null) {
     return cachedApiKey
   }
@@ -118,7 +118,7 @@ export function readApiKey(): string | null {
     return null
   }
   try {
-    const key = readStoredCredentialToken('Redmine', readFileSync(path))
+    const key = await readStoredCredentialToken('Redmine', readFileSync(path))
     if (key) {
       cachedApiKey = key
     }
