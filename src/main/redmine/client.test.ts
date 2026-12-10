@@ -26,7 +26,7 @@ const credentialState: { record: typeof record | null; apiKey: string | null } =
 }
 vi.mock('./credential-store', () => ({
   readConnectionRecord: () => credentialState.record,
-  readApiKey: () => credentialState.apiKey,
+  readApiKey: async () => credentialState.apiKey,
   hasStoredApiKey: async () => credentialState.apiKey !== null,
   getCredentialError: () => null,
   saveConnection: vi.fn(async () => {}),
