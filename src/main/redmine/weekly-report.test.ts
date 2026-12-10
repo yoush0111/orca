@@ -21,7 +21,7 @@ vi.mock('./credential-store', () => ({
     displayName: 'Kim',
     email: null
   }),
-  readApiKey: () => 'secret',
+  readApiKey: async () => 'secret',
   hasStoredApiKey: async () => true,
   getCredentialError: () => null,
   saveConnection: vi.fn(async () => {}),
