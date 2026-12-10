@@ -213,7 +213,7 @@ export async function buildWeeklyReport(
   query: RedmineWeeklyReportQuery,
   repos: readonly WeeklyReportRepo[] = []
 ): Promise<RedmineWeeklyReportResult> {
-  const client = requireClient()
+  const client = await requireClient()
   const range = { since: Date.parse(query.since), until: Date.parse(query.until) }
   const viewerId = parseRedmineViewer(
     await redmineGet(client.baseUrl, client.apiKey, '/users/current.json')
