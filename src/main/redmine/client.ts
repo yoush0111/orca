@@ -119,12 +119,12 @@ export function redmineGet(baseUrl: string, apiKey: string, path: string): Promi
 export type ActiveClient = { baseUrl: string; apiKey: string }
 
 /** Throws CredentialDecryptionError so the renderer can surface the decrypt banner. */
-function getClient(): ActiveClient | null {
+async function getClient(): Promise<ActiveClient | null> {
   const record = readConnectionRecord()
   if (!record) {
     return null
   }
-  const apiKey = readApiKey()
+  const apiKey = await readApiKey()
   return apiKey ? { baseUrl: record.baseUrl, apiKey } : null
 }
 
@@ -194,7 +194,7 @@ export function disconnect(): void {
 export async function testConnection(): Promise<RedmineConnectResult> {
   let client: ActiveClient | null
   try {
-    client = getClient()
+    client = await getClient()
   } catch (error) {
     return {
       ok: false,
@@ -215,7 +215,7 @@ export async function testConnection(): Promise<RedmineConnectResult> {
 }
 
 export async function listIssues(query: RedmineIssueQuery = {}): Promise<RedmineIssue[]> {
-  const client = getClient()
+  const client = await getClient()
   if (!client) {
     return []
   }
@@ -228,7 +228,7 @@ export async function listIssues(query: RedmineIssueQuery = {}): Promise<Redmine
 }
 
 export async function listProjects(): Promise<RedmineProject[]> {
-  const client = getClient()
+  const client = await getClient()
   if (!client) {
     return []
   }
@@ -238,7 +238,7 @@ export async function listProjects(): Promise<RedmineProject[]> {
 }
 
 export async function listStatuses(): Promise<RedmineNamedRef[]> {
-  const client = getClient()
+  const client = await getClient()
   if (!client) {
     return []
   }
@@ -249,8 +249,8 @@ export async function listStatuses(): Promise<RedmineNamedRef[]> {
 
 const ISSUE_NOT_FOUND = 'Redmine issue not found (404).'
 
-export function requireClient(): ActiveClient {
-  const client = getClient()
+export async function requireClient(): Promise<ActiveClient> {
+  const client = await getClient()
   if (!client) {
     throw new Error('Redmine is not connected.')
   }
@@ -258,7 +258,7 @@ export function requireClient(): ActiveClient {
 }
 
 export async function getIssue(id: number): Promise<RedmineIssueDetail> {
-  const client = requireClient()
+  const client = await requireClient()
   const payload = await redmineRequest(
     client.baseUrl,
     client.apiKey,
@@ -269,7 +269,7 @@ export async function getIssue(id: number): Promise<RedmineIssueDetail> {
 }
 
 export async function addIssueNote(id: number, notes: string): Promise<void> {
-  const client = requireClient()
+  const client = await requireClient()
   await redmineRequest(client.baseUrl, client.apiKey, `/issues/${id}.json`, {
     method: 'PUT',
     body: { issue: { notes } },
