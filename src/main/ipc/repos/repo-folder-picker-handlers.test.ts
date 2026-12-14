@@ -4,7 +4,7 @@ import type { Repo } from '../../../shared/repository/repo-types'
 import { registerRepoFolderPickerHandlers } from './repo-folder-picker-handlers'
 
 const { handlers, showDialog } = vi.hoisted(() => ({
-  handlers: new Map<string, () => Promise<unknown>>(),
+  handlers: new Map<string, (event: unknown) => Promise<unknown>>(),
   showDialog: vi.fn(
     async (_options: unknown): Promise<{ canceled: boolean; filePaths: string[] }> => ({
       canceled: true,
@@ -15,10 +15,12 @@ const { handlers, showDialog } = vi.hoisted(() => ({
 vi.mock('electron', () => ({
   BrowserWindow: class {},
   ipcMain: {
-    handle: (channel: string, handler: () => Promise<unknown>) => handlers.set(channel, handler)
+    handle: (channel: string, handler: (event: unknown) => Promise<unknown>) =>
+      handlers.set(channel, handler)
   }
 }))
 vi.mock('../dialogs/single-flight-open-dialog', () => ({ showSingleFlightOpenDialog: showDialog }))
+vi.mock('../../window/app-window-routing', () => ({ resolveSenderWindow: () => null }))
 
 function repo(path: string, addedAt: number, connectionId: string | null = null): Repo {
   return { id: path, path, displayName: path, badgeColor: '#000000', addedAt, connectionId }
@@ -39,7 +41,7 @@ describe('repo folder pickers', () => {
 
     for (const channel of ['repos:pickFolder', 'repos:pickFolders', 'repos:pickDirectory']) {
       showDialog.mockClear()
-      await handlers.get(channel)!()
+      await handlers.get(channel)!({ sender: {} })
       expect(showDialog.mock.calls[0]?.[0]).toMatchObject({ defaultPath: '/Users/me/code' })
     }
   })
@@ -55,9 +57,9 @@ describe('repo folder pickers', () => {
     })
 
     showDialog.mockResolvedValueOnce({ canceled: false, filePaths: ['/Users/me/picked/alpha'] })
-    await handlers.get('repos:pickFolder')!()
+    await handlers.get('repos:pickFolder')!({ sender: {} })
     showDialog.mockClear()
-    await handlers.get('repos:pickFolders')!()
+    await handlers.get('repos:pickFolders')!({ sender: {} })
     expect(showDialog.mock.calls[0]?.[0]).toMatchObject({ defaultPath: '/Users/me/picked' })
   })
 })
