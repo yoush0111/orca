@@ -141,7 +141,7 @@ export function IntegrationsPane({
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.jira}>
             <JiraIntegrationCard hostScope={hostScope} />
           </ProviderRow>
-          <ProviderRow>
+          <ProviderRow {...directory} id="integrations-redmine">
             <RedmineIntegrationCard />
           </ProviderRow>
         </SettingsGroup>
