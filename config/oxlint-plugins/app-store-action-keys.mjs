@@ -257,7 +257,9 @@ const ACTION_KEY_LIST = [
   'updateSettingsOrThrow updateTabPtyId updateTabTitle updateTabTitles',
   'updateWorktreeBaseStatus updateWorktreeGitIdentity',
   'updateWorktreeLineage updateWorktreeMeta updateWorktreeRemoteBranchConflict',
-  'updateWorktreesMeta upsertTerminalQuickCommand'
+  'updateWorktreesMeta upsertTerminalQuickCommand',
+  // Fork: Redmine task source
+  'checkRedmineConnection connectRedmine disconnectRedmine testRedmineConnection'
 ]
   .join(' ')
   .split(' ')
