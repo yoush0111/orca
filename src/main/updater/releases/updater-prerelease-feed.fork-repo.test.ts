@@ -13,6 +13,9 @@ const { netFetchMock, netRequestMock } = vi.hoisted(() => ({
 }))
 
 vi.mock('electron', () => ({ net: { fetch: netFetchMock, request: netRequestMock } }))
+vi.mock('../../network/http-client', () => ({
+  getMainHttpClient: () => ({ fetch: netFetchMock, proxySession: () => null })
+}))
 
 const ORIGINAL_RESOURCES_PATH = process.resourcesPath
 const FORK_REPO = 'yoush0111/orca-releases'
