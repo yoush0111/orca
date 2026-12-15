@@ -20,7 +20,8 @@ export function RedmineAgentSkillRow({ connected }: { connected: boolean }): Rea
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    void window.api.redmine.agentSkillStatus().then(setStatus)
+    // Why: upstream pane tests render every card without the fork's redmine preload bridge.
+    void window.api?.redmine?.agentSkillStatus().then(setStatus)
   }, [])
 
   const install = async (): Promise<void> => {
