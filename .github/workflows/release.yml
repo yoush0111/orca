@@ -74,6 +74,10 @@ jobs:
           if ($feed -match 'publisherName') { throw "publisherName이 남아 있다 — 미서명 빌드가 다음 업데이트를 거부한다`n$feed" }
           $asarMB = [Math]::Round((Get-Item 'dist\win-unpacked\resources\app.asar').Length / 1MB)
           if ($asarMB -gt 250) { throw "app.asar가 ${asarMB}MB로 비정상이다 (정상 ~127MB)" }
+      # Windows x64 업데이터는 1.0.74부터 stable 채널(stable.yml)을 읽는다 — upstream처럼 latest.yml과 같은 내용의 bridge manifest를 함께 올린다.
+      - name: stable.yml 생성
+        shell: pwsh
+        run: if (-not (Test-Path 'dist\stable.yml')) { Copy-Item 'dist\latest.yml' 'dist\stable.yml' }
       - uses: actions/upload-artifact@v4
         with:
           name: orca-windows-${{ inputs.version }}
@@ -81,6 +85,7 @@ jobs:
             dist/orca-windows-setup.exe
             dist/orca-windows-setup.exe.blockmap
             dist/latest.yml
+            dist/stable.yml
           if-no-files-found: error
 
   mac:
