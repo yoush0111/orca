@@ -34,6 +34,7 @@ type TemplateKey =
   | 'commitTemplate'
   | 'commitBodyTemplate'
   | 'descriptionTemplate'
+  | 'unlinkedTemplate'
 type FlagKey =
   | 'stripTrackerTags'
   | 'includeComments'
@@ -43,6 +44,7 @@ type FlagKey =
   | 'includeCommits'
   | 'includeCommitBody'
   | 'includeDescription'
+  | 'includeUnlinkedCommits'
 
 // A single-line input cannot hold a tab keystroke, so tabs are edited as a visible `\t`.
 const toEditable = (template: string): string => template.replace(/\t/g, '\\t')
@@ -188,6 +190,14 @@ export function TaskPageRedmineWeeklyReportFormatPanel({
         'Description line'
       ),
       placeholders: WEEKLY_REPORT_PLACEHOLDERS.line
+    },
+    {
+      key: 'unlinkedTemplate',
+      label: translate(
+        'auto.components.task.page.redmine.weekly.report.format.unlinkedTemplate',
+        'Unlinked commit line'
+      ),
+      placeholders: WEEKLY_REPORT_PLACEHOLDERS.unlinked
     }
   ]
   const flags: { key: FlagKey; label: string }[] = [
@@ -245,6 +255,13 @@ export function TaskPageRedmineWeeklyReportFormatPanel({
       label: translate(
         'auto.components.task.page.redmine.weekly.report.format.includeDescription',
         'Include work items and issues from the description'
+      )
+    },
+    {
+      key: 'includeUnlinkedCommits',
+      label: translate(
+        'auto.components.task.page.redmine.weekly.report.format.includeUnlinkedCommits',
+        'Include my pushed commits not linked to any issue'
       )
     }
   ]
