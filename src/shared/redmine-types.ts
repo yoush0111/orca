@@ -96,6 +96,8 @@ export type RedmineWeeklyReportQuery = {
   until: string
   /** "Developer" user custom field; passed per request because a remote host cannot read client settings. */
   developerFieldId?: number
+  /** Repos to scan for commits; absent scans every repo. Per request for the same reason. */
+  repoIds?: string[]
 }
 
 /** Raw report data; the client renders it with the user's format. */
@@ -133,6 +135,8 @@ export type RedmineSettings = {
   redmineDeveloperFieldId?: number
   /** Last folder a weekly report was saved to; the next save dialog opens there. */
   redmineWeeklyReportDir?: string
+  /** Repos the weekly report scans for commits; unset means every repo. */
+  redmineWeeklyReportRepoIds?: string[]
   /** Partial overrides of DEFAULT_WEEKLY_REPORT_FORMAT; read through resolveWeeklyReportFormat. */
   redmineWeeklyReportFormat?: Partial<WeeklyReportFormat>
   /** Same one-shot guard as the Jira flag, for the later Redmine provider. */

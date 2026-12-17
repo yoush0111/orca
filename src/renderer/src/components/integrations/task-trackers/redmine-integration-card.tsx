@@ -9,7 +9,8 @@ import {
   hasRemoteProviderRuntime
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
@@ -20,21 +21,23 @@ import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostSc
 import { REDMINE_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
 import { NumberField, SettingsSwitchRow } from '../../settings/form-controls/SettingsFormControls'
 import { RedmineProjectRepoMapping } from './redmine-project-repo-mapping'
+import { RedmineWeeklyReportRepoPicker } from './redmine-weekly-report-repo-picker'
 import { RedmineAgentSkillRow } from './redmine-agent-skill-row'
 import { translate } from '@/i18n/i18n'
 
 type VerificationResult = { state: 'ok' | 'error'; error?: string }
 
 export function RedmineIntegrationCard(): React.JSX.Element {
-  const redmineStatus = useAppStore((s) => s.redmineStatus)
-  const redmineStatusChecked = useAppStore((s) => s.redmineStatusChecked)
-  const redmineStatusContextKey = useAppStore((s) => s.redmineStatusContextKey)
-  const checkRedmineConnection = useAppStore((s) => s.checkRedmineConnection)
-  const disconnectRedmine = useAppStore((s) => s.disconnectRedmine)
-  const testRedmineConnection = useAppStore((s) => s.testRedmineConnection)
-  const settings = useAppStore((s) => s.settings)
-  const updateSettings = useAppStore((s) => s.updateSettings)
-  const floatingTerminalEnabled = useAppStore((s) => s.settings?.floatingTerminalEnabled === true)
+  const redmineStatus = useAppStoreKey('redmineStatus')
+  const redmineStatusChecked = useAppStoreKey('redmineStatusChecked')
+  const redmineStatusContextKey = useAppStoreKey('redmineStatusContextKey')
+  const { checkRedmineConnection, disconnectRedmine, testRedmineConnection, updateSettings } =
+    appStoreActions
+  const settings = useAppStoreKey('settings')
+  const floatingTerminalEnabled = useAppStoreKey(
+    'settings',
+    (s) => s?.floatingTerminalEnabled === true
+  )
   const mountedRef = useMountedRef()
 
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -269,6 +272,7 @@ export function RedmineIntegrationCard(): React.JSX.Element {
             onClear={() => void updateSettings({ redmineDeveloperFieldId: undefined })}
           />
         ) : null}
+        {connected ? <RedmineWeeklyReportRepoPicker /> : null}
         {connected ? <RedmineProjectRepoMapping /> : null}
       </IntegrationCardDetails>
 
