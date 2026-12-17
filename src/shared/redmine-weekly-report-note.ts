@@ -27,7 +27,7 @@ const BOOKKEEPING = [
   /테스트\s*\d+\s*(?:건|개)?\s*(?:모두\s*)?통과|\d+\s*(?:tests?)?\s*passed/gi,
   /\b(?:origin\/)?(?:feature|bugfix|hotfix|release)\/\S+/gi,
   /\b(?:origin|develop|main|master|branch|commit|merged?|push(?:ed)?|PR|MR|done|resolved|closed|in progress)\b/gi,
-  /커밋|브랜치|머지|병합|푸시|반영|개발\s*완료|개발\s*중|작업\s*완료|작업\s*중|진행\s*중|완료|진행|신규|해결|종료|보류|반려|피드백|검토\s*요청/g,
+  /커밋|브랜치|머지|원격|로컬|병합|푸시|반영|개발\s*완료|개발\s*중|작업\s*완료|작업\s*중|진행\s*중|완료|진행|신규|해결|종료|보류|반려|피드백|검토\s*요청/g,
   /#\d+/g
 ]
 
