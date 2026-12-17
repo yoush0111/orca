@@ -10,6 +10,11 @@ import {
 } from '../../shared/redmine-weekly-report'
 import type { WeeklyReportCommit } from '../../shared/redmine-weekly-report-commits'
 import {
+  bundleUnlinkedCommits,
+  projectsByRepo,
+  type WeeklyReportUnlinkedWork
+} from '../../shared/redmine-weekly-report-unlinked'
+import {
   extractWeeklyReportDescription,
   type WeeklyReportDescription
 } from '../../shared/redmine-weekly-report-description'
@@ -209,6 +214,15 @@ function fetchDetails(
   return mapWithConcurrency(ids, DETAIL_CONCURRENCY, (id) => fetchDetail(client, id))
 }
 
+function toUnlinkedWork(
+  issues: readonly WeeklyReportIssue[],
+  git: Awaited<ReturnType<typeof collectWeeklyReportCommits>>
+): WeeklyReportUnlinkedWork[] {
+  const projects = projectsByRepo(issues)
+  const linkedSubjects = [...git.byIssue.values()].flatMap((list) => list.map((c) => c.subject))
+  return bundleUnlinkedCommits(git.unlinked, linkedSubjects, (repo) => projects.get(repo) ?? repo)
+}
+
 export async function buildWeeklyReport(
   query: RedmineWeeklyReportQuery,
   repos: readonly WeeklyReportRepo[] = []
@@ -235,21 +249,23 @@ export async function buildWeeklyReport(
   const extraIds = [...git.byIssue.keys()].filter((id) => !listed.has(id))
   const ids = [...listedIds, ...extraIds]
   const details = [...listedDetails, ...(await fetchDetails(client, extraIds))]
+  const issues = details.flatMap((d) =>
+    d
+      ? [
+          toReportIssue(
+            d,
+            range,
+            statusNames,
+            git.byIssue.get(d.id),
+            descriptions.get(d.id) ?? extractWeeklyReportDescription(d.description)
+          )
+        ]
+      : []
+  )
   // Rendering happens on the client so format edits re-render without refetching.
   return {
-    issues: details.flatMap((d) =>
-      d
-        ? [
-            toReportIssue(
-              d,
-              range,
-              statusNames,
-              git.byIssue.get(d.id),
-              descriptions.get(d.id) ?? extractWeeklyReportDescription(d.description)
-            )
-          ]
-        : []
-    ),
+    issues,
+    unlinkedWork: toUnlinkedWork(issues, git),
     baseUrl: client.baseUrl,
     viewerId,
     trackerNames: [...new Set([...DEFAULT_REDMINE_TRACKER_NAMES, ...fetchedTrackers])],
