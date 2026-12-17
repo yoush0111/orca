@@ -1348,7 +1348,17 @@
     "workspacePorts.probePage",
     "worktree.persistSortOrder",
     "worktree.releaseBotHome",
-    "worktree.resolveCallerParent"
+    "worktree.resolveCallerParent",
+    "redmine.connect",
+    "redmine.disconnect",
+    "redmine.issueAddNote",
+    "redmine.issueShow",
+    "redmine.listIssues",
+    "redmine.listProjects",
+    "redmine.listStatuses",
+    "redmine.status",
+    "redmine.testConnection",
+    "redmine.weeklyReport"
   ],
   "hostWindow": {
     "refused": ["terminal.reveal"],
