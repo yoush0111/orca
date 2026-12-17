@@ -116,7 +116,7 @@ describe('buildWeeklyReport', () => {
   beforeEach(() => {
     fetchMock.mockReset()
     commitsMock.mockReset()
-    commitsMock.mockResolvedValue({ byIssue: new Map(), repoCount: 0 })
+    commitsMock.mockResolvedValue({ byIssue: new Map(), unlinked: [], repoCount: 0 })
   })
 
   it('queries all statuses with a second-precision updated_on range (T4)', async () => {
@@ -240,6 +240,7 @@ describe('buildWeeklyReport', () => {
         [7, [commit]],
         [8, [commit]]
       ]),
+      unlinked: [],
       repoCount: 2
     })
     installRoutes({ assigned: [[listIssue(1)]], details: { 1: detail(1), 7: detail(7) } })

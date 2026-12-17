@@ -2,6 +2,7 @@
 // only ever needed issues/projects/statuses, so the surface stays that narrow.
 import type { WeeklyReportIssue } from './redmine-weekly-report'
 import type { WeeklyReportFormat } from './redmine-weekly-report-format'
+import type { WeeklyReportUnlinkedWork } from './redmine-weekly-report-unlinked'
 
 export type RedmineNamedRef = {
   id: number
@@ -100,6 +101,8 @@ export type RedmineWeeklyReportQuery = {
 /** Raw report data; the client renders it with the user's format. */
 export type RedmineWeeklyReportResult = {
   issues: WeeklyReportIssue[]
+  /** Pushed commits no issue claims. Absent from hosts that predate it. */
+  unlinkedWork?: WeeklyReportUnlinkedWork[]
   baseUrl: string
   viewerId: number
   trackerNames: string[]

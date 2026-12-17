@@ -16,7 +16,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { translate } from '@/i18n/i18n'
 import { redmineWeeklyReport, type RuntimeRedmineSettings } from '@/runtime/runtime-redmine-client'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { RedmineWeeklyReportResult } from '../../../shared/redmine-types'
 import { renderWeeklyReport } from '../../../shared/redmine-weekly-report'
 import {
@@ -99,10 +100,10 @@ function WeeklyReportBody({
 }: {
   readSettings: RuntimeRedmineSettings
 }): React.JSX.Element {
-  const developerFieldId = useAppStore((s) => s.settings?.redmineDeveloperFieldId)
-  const reportDir = useAppStore((s) => s.settings?.redmineWeeklyReportDir)
-  const storedFormat = useAppStore((s) => s.settings?.redmineWeeklyReportFormat)
-  const updateSettings = useAppStore((s) => s.updateSettings)
+  const developerFieldId = useAppStoreKey('settings', (s) => s?.redmineDeveloperFieldId)
+  const reportDir = useAppStoreKey('settings', (s) => s?.redmineWeeklyReportDir)
+  const storedFormat = useAppStoreKey('settings', (s) => s?.redmineWeeklyReportFormat)
+  const updateSettings = appStoreActions.updateSettings
   const fromId = useId()
   const toId = useId()
 
@@ -122,13 +123,17 @@ function WeeklyReportBody({
   const rendered = useMemo(
     () =>
       data
-        ? renderWeeklyReport(data.issues, {
-            baseUrl: data.baseUrl,
-            utcOffsetMinutes,
-            trackerNames: data.trackerNames,
-            viewerId: data.viewerId,
-            format
-          })
+        ? renderWeeklyReport(
+            data.issues,
+            {
+              baseUrl: data.baseUrl,
+              utcOffsetMinutes,
+              trackerNames: data.trackerNames,
+              viewerId: data.viewerId,
+              format
+            },
+            data.unlinkedWork
+          )
         : '',
     [data, format, utcOffsetMinutes]
   )
