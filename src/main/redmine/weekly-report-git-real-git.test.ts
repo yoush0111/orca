@@ -24,7 +24,12 @@ describe('weekly report git scan against real Git', () => {
         env: { ...process.env, ...env }
       })
     let fileIndex = 0
-    const commit = (message: string, date: string, email = 'me@example.test'): void => {
+    const commit = (
+      message: string,
+      date: string,
+      email = 'me@example.test',
+      committedAt = date
+    ): void => {
       fileIndex += 1
       writeFileSync(join(repoPath, `f${fileIndex}.txt`), message)
       git(['add', '.'])
@@ -32,7 +37,7 @@ describe('weekly report git scan against real Git', () => {
         GIT_AUTHOR_EMAIL: email,
         GIT_COMMITTER_EMAIL: email,
         GIT_AUTHOR_DATE: date,
-        GIT_COMMITTER_DATE: date
+        GIT_COMMITTER_DATE: committedAt
       })
     }
 
@@ -43,6 +48,8 @@ describe('weekly report git scan against real Git', () => {
     git(['config', 'core.hooksPath', '.git/no-hooks'])
     commit('base', '2026-09-01T00:00:00Z')
     commit('fix: 경계값 수정 #1234', '2026-10-02T00:00:00Z')
+    // Replayed by a rebase this week: old author date, fresh committer date.
+    commit('fix: 옛 작업 #1234', '2026-08-01T00:00:00Z', 'me@example.test', '2026-10-04T00:00:00Z')
     // Branch with no unique commits: main's #1234 commit must not be attributed to it.
     git(['branch', 'feature/5970-empty'])
     git(['checkout', '--quiet', '-b', 'feature/5969-slug'])
