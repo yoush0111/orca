@@ -28,7 +28,8 @@ type GitRange = { since: string; until: string }
 const REPO_CONCURRENCY = 3
 const BRANCH_CONCURRENCY = 4
 const GIT_TIMEOUT_MS = 30_000
-const LOG_FORMAT = '--format=%x1e%H%x1f%cI%x1f%s%x1f%B'
+// Author date: a rebase rewrites the committer date of every old commit it replays.
+const LOG_FORMAT = '--format=%x1e%H%x1f%aI%x1f%s%x1f%B'
 
 /** Only git repos this process can reach; SSH/runtime-host repos are scanned by their own host. */
 export function weeklyReportGitRepos(repos: readonly WeeklyReportRepo[]): WeeklyReportRepo[] {
@@ -67,9 +68,13 @@ function refIssueIds(name: string, hints: WeeklyReportCommitHints): number[] {
   if (fromName !== null) {
     ids.add(fromName)
   }
-  for (const [id, { branches }] of hints) {
+  for (const [id, { branches, hashes }] of hints) {
+    // Named hashes are exact; the branch may be shared with other issues.
     // `origin/feature/x` is the remote copy of `feature/x`.
-    if (branches.some((branch) => name === branch || name.endsWith(`/${branch}`))) {
+    if (
+      hashes.length === 0 &&
+      branches.some((branch) => name === branch || name.endsWith(`/${branch}`))
+    ) {
       ids.add(id)
     }
   }
@@ -190,8 +195,9 @@ async function scanRepo(
   }
   const filters = [
     '--no-merges',
+    // Committer date >= author date, so this only prefilters; no --until, as a later rebase
+    // would push an in-range commit's committer date past it.
     `--since=${range.since}`,
-    `--until=${range.until}`,
     // Fixed string with brackets so a@x.com does not also match ba@x.com.
     '--fixed-strings',
     `--author=<${email}>`
@@ -199,10 +205,11 @@ async function scanRepo(
   const scope = await refScope(repo.path)
   // Pushed commits only; local-only repos keep the old every-ref behavior.
   const logArg = scope.logArg === '--remotes' ? '--remotes' : '--all'
+  const [since, until] = [Date.parse(range.since), Date.parse(range.until)]
   const commits = parseLog(
     await git(repo.path, ['log', logArg, ...filters, LOG_FORMAT]),
     repo.displayName
-  )
+  ).filter((c) => Date.parse(c.committedOn) >= since && Date.parse(c.committedOn) < until)
   if (commits.length === 0) {
     return { commits, branches: new Map(), branchOf: new Map() }
   }
