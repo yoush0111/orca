@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { BrowserWindow } from 'electron'
 import type { Repo } from '../../../shared/repository/repo-types'
-import { registerRepoFolderPickerHandlers } from './repo-folder-picker-handlers'
+import {
+  newestLocalProjectParent,
+  registerRepoFolderPickerHandlers
+} from './repo-folder-picker-handlers'
 
 const { handlers, showDialog } = vi.hoisted(() => ({
   handlers: new Map<string, (event: unknown) => Promise<unknown>>(),
@@ -26,6 +29,11 @@ function repo(path: string, addedAt: number, connectionId: string | null = null)
   return { id: path, path, displayName: path, badgeColor: '#000000', addedAt, connectionId }
 }
 
+const event = (() => {
+  const mainFrame = {}
+  return { sender: { isDestroyed: () => false, mainFrame }, senderFrame: mainFrame }
+})()
+
 describe('repo folder pickers', () => {
   it('open beside the newest local project, ignoring newer remote projects', async () => {
     const repos = [
@@ -33,33 +41,33 @@ describe('repo folder pickers', () => {
       repo('/Users/me/code/beta', 2),
       repo('/home/me/remote/gamma', 3, 'ssh-box')
     ]
-    registerRepoFolderPickerHandlers(new BrowserWindow(), {
-      getRepos: () => repos,
-      getUI: () => ({}),
-      updateUI: () => {}
-    })
+    registerRepoFolderPickerHandlers(
+      () => new BrowserWindow(),
+      () => newestLocalProjectParent(repos)
+    )
 
     for (const channel of ['repos:pickFolder', 'repos:pickFolders', 'repos:pickDirectory']) {
       showDialog.mockClear()
-      await handlers.get(channel)!({ sender: {} })
+      await handlers.get(channel)!(event)
       expect(showDialog.mock.calls[0]?.[0]).toMatchObject({ defaultPath: '/Users/me/code' })
     }
   })
 
   it('reopen beside the last picked folder', async () => {
-    let ui: { lastProjectPickerParent?: string } = {}
-    registerRepoFolderPickerHandlers(new BrowserWindow(), {
-      getRepos: () => [repo('/Users/me/code/beta', 2)],
-      getUI: () => ui,
-      updateUI: (patch: { lastProjectPickerParent?: string }) => {
-        ui = { ...ui, ...patch }
+    let lastParent: string | undefined
+    registerRepoFolderPickerHandlers(
+      () => new BrowserWindow(),
+      () => lastParent ?? '/Users/me/code',
+      undefined,
+      (firstPath) => {
+        lastParent = firstPath.slice(0, firstPath.lastIndexOf('/'))
       }
-    })
+    )
 
     showDialog.mockResolvedValueOnce({ canceled: false, filePaths: ['/Users/me/picked/alpha'] })
-    await handlers.get('repos:pickFolder')!({ sender: {} })
+    await handlers.get('repos:pickFolder')!(event)
     showDialog.mockClear()
-    await handlers.get('repos:pickFolders')!({ sender: {} })
+    await handlers.get('repos:pickFolders')!(event)
     expect(showDialog.mock.calls[0]?.[0]).toMatchObject({ defaultPath: '/Users/me/picked' })
   })
 })
