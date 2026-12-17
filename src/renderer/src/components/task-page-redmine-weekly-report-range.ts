@@ -23,7 +23,8 @@ export function isValidWeeklyReportRange({ from, to }: WeeklyReportRange): boole
 /** Local midnights → UTC ISO [since, until) so a remote runtime never needs the viewer's timezone. */
 export function toWeeklyReportQuery(
   { from, to }: WeeklyReportRange,
-  developerFieldId: number | undefined
+  developerFieldId: number | undefined,
+  repoIds?: string[]
 ): RedmineWeeklyReportQuery {
   const since = new Date(`${from}T00:00:00`)
   const until = new Date(`${to}T00:00:00`)
@@ -31,7 +32,8 @@ export function toWeeklyReportQuery(
   return {
     since: since.toISOString(),
     until: until.toISOString(),
-    ...(developerFieldId ? { developerFieldId } : {})
+    ...(developerFieldId ? { developerFieldId } : {}),
+    ...(repoIds ? { repoIds } : {})
   }
 }
 
