@@ -6,6 +6,8 @@ export const WEEKLY_REPORT_DATE_FORMATS = ['YY.MM.DD', 'YYYY-MM-DD', 'MM.DD', 'M
 export type WeeklyReportDateFormat = (typeof WEEKLY_REPORT_DATE_FORMATS)[number]
 
 export type WeeklyReportFormat = {
+  /** Bumped when defaults change in a way stored formats must pick up. */
+  version: number
   projectTemplate: string
   trackerTemplate: string
   issueTemplate: string
@@ -15,6 +17,8 @@ export type WeeklyReportFormat = {
   commitBodyTemplate: string
   /** Work items and 이슈/개선 rows from the description template. */
   descriptionTemplate: string
+  /** Pushed commits no issue claims. */
+  unlinkedTemplate: string
   dateFormat: WeeklyReportDateFormat
   /** Trackers listed here come first in this order; others follow alphabetically, then 기타. */
   trackerOrder: string[]
@@ -29,9 +33,13 @@ export type WeeklyReportFormat = {
   includeCommits: boolean
   includeCommitBody: boolean
   includeDescription: boolean
+  includeUnlinkedCommits: boolean
 }
 
+const FORMAT_VERSION = 2
+
 export const DEFAULT_WEEKLY_REPORT_FORMAT: WeeklyReportFormat = {
+  version: FORMAT_VERSION,
   projectTemplate: '**[{project}]**',
   trackerTemplate: '*{tracker}*',
   issueTemplate: '- {subject} ([#{id}]({url})) ({date} {progress}%)',
@@ -40,6 +48,7 @@ export const DEFAULT_WEEKLY_REPORT_FORMAT: WeeklyReportFormat = {
   commitTemplate: '\t- {subject}',
   commitBodyTemplate: '\t\t- {line}',
   descriptionTemplate: '\t- {line}',
+  unlinkedTemplate: '- {subject} (일감 미등록) ({date})',
   dateFormat: 'YY.MM.DD',
   trackerOrder: ['신규기능', '기능개선', '오류', '지원'],
   stripTrackerTags: true,
@@ -47,10 +56,11 @@ export const DEFAULT_WEEKLY_REPORT_FORMAT: WeeklyReportFormat = {
   includeComments: true,
   includeOthersComments: true,
   includePrivateNotes: false,
-  includeChanges: true,
+  includeChanges: false,
   includeCommits: true,
-  includeCommitBody: true,
-  includeDescription: true
+  includeCommitBody: false,
+  includeDescription: true,
+  includeUnlinkedCommits: true
 }
 
 export const WEEKLY_REPORT_PLACEHOLDERS = {
@@ -59,13 +69,15 @@ export const WEEKLY_REPORT_PLACEHOLDERS = {
   issue: ['subject', 'id', 'url', 'date', 'progress', 'status', 'tracker', 'project'],
   comment: ['comment', 'author', 'date'],
   commit: ['subject', 'hash', 'repo', 'date'],
-  line: ['line']
+  line: ['line'],
+  unlinked: ['subject', 'date', 'repo', 'tracker', 'project']
 } as const
 
 const D = DEFAULT_WEEKLY_REPORT_FORMAT
 
 // Each field falls back on its own, so one bad value in settings never discards the rest.
 const StoredFormatSchema = z.object({
+  version: z.number().int().catch(1),
   projectTemplate: z.string().catch(D.projectTemplate),
   trackerTemplate: z.string().catch(D.trackerTemplate),
   issueTemplate: z.string().catch(D.issueTemplate),
@@ -73,6 +85,7 @@ const StoredFormatSchema = z.object({
   commitTemplate: z.string().catch(D.commitTemplate),
   commitBodyTemplate: z.string().catch(D.commitBodyTemplate),
   descriptionTemplate: z.string().catch(D.descriptionTemplate),
+  unlinkedTemplate: z.string().catch(D.unlinkedTemplate),
   dateFormat: z.enum(WEEKLY_REPORT_DATE_FORMATS).catch(D.dateFormat),
   trackerOrder: z.array(z.string()).catch(D.trackerOrder),
   stripTrackerTags: z.boolean().catch(D.stripTrackerTags),
@@ -83,12 +96,19 @@ const StoredFormatSchema = z.object({
   includeChanges: z.boolean().catch(D.includeChanges),
   includeCommits: z.boolean().catch(D.includeCommits),
   includeCommitBody: z.boolean().catch(D.includeCommitBody),
-  includeDescription: z.boolean().catch(D.includeDescription)
+  includeDescription: z.boolean().catch(D.includeDescription),
+  includeUnlinkedCommits: z.boolean().catch(D.includeUnlinkedCommits)
 })
 
 export function resolveWeeklyReportFormat(stored: unknown): WeeklyReportFormat {
   const parsed = StoredFormatSchema.safeParse(stored && typeof stored === 'object' ? stored : {})
-  return parsed.success ? parsed.data : DEFAULT_WEEKLY_REPORT_FORMAT
+  if (!parsed.success) {
+    return DEFAULT_WEEKLY_REPORT_FORMAT
+  }
+  // v1 saved the whole format, so its old on-by-default noise toggles must be reset once.
+  return parsed.data.version >= FORMAT_VERSION
+    ? parsed.data
+    : { ...parsed.data, version: FORMAT_VERSION, includeChanges: false, includeCommitBody: false }
 }
 
 /** Unknown `{name}` tokens stay literal so typos are visible in the preview. */

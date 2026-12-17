@@ -67,4 +67,63 @@ describe('weekly report git scan against real Git', () => {
     expect(subjects).toEqual({ 1234: ['fix: 경계값 수정 #1234'], 5969: ['작업 A'] })
     expect(result.repoCount).toBe(1)
   })
+
+  it('scans pushed commits only and keeps develop work off a develop-based issue branch', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'orca-weekly-git-'))
+    tempPaths.push(root)
+    const run = (cwd: string, args: string[], date = '2026-09-01T00:00:00Z'): string =>
+      execFileSync('git', args, {
+        cwd,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          GIT_AUTHOR_EMAIL: 'me@example.test',
+          GIT_COMMITTER_EMAIL: 'me@example.test',
+          GIT_AUTHOR_DATE: date,
+          GIT_COMMITTER_DATE: date
+        }
+      })
+    const up = join(root, 'up')
+    const me = join(root, 'me')
+    const commit = (cwd: string, message: string, date: string): void => {
+      run(cwd, ['commit', '--quiet', '--allow-empty', '-m', message], date)
+    }
+    run(root, ['init', '--quiet', '--initial-branch=main', up])
+    for (const [key, value] of [
+      ['user.name', 'Me'],
+      ['user.email', 'me@example.test'],
+      ['commit.gpgSign', 'false'],
+      ['core.hooksPath', '.git/no-hooks']
+    ]) {
+      run(up, ['config', key, value])
+    }
+    commit(up, 'base', '2026-09-01T00:00:00Z')
+    run(up, ['checkout', '--quiet', '-b', 'develop'])
+    commit(up, 'feat: 목록 개선', '2026-10-02T00:00:00Z')
+    run(up, ['checkout', '--quiet', '-b', 'feature/5969-x'])
+    commit(up, '작업 A', '2026-10-03T00:00:00Z')
+    run(up, ['checkout', '--quiet', '-b', 'feature/login', 'develop'])
+    commit(up, 'feat: 소셜 로그인', '2026-10-04T00:00:00Z')
+    run(up, ['checkout', '--quiet', 'main'])
+    run(root, ['clone', '--quiet', up, me])
+    run(me, ['config', 'user.email', 'me@example.test'])
+    run(me, ['config', 'commit.gpgSign', 'false'])
+    run(me, ['config', 'core.hooksPath', '.git/no-hooks'])
+    commit(me, 'feat: 미푸시', '2026-10-05T00:00:00Z')
+
+    const result = await collectWeeklyReportCommits([{ path: me, displayName: 'me' }], {
+      since: '2026-10-01T00:00:00.000Z',
+      until: '2026-10-08T00:00:00.000Z'
+    })
+
+    expect(
+      Object.fromEntries([...result.byIssue].map(([id, list]) => [id, list.map((c) => c.subject)]))
+    ).toEqual({ 5969: ['작업 A'] })
+    expect(
+      result.unlinked.map((c) => [c.subject, c.branch]).sort(([a], [b]) => a!.localeCompare(b!))
+    ).toEqual([
+      ['feat: 목록 개선', null],
+      ['feat: 소셜 로그인', 'origin/feature/login']
+    ])
+  })
 })
