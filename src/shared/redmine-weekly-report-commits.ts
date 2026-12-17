@@ -107,3 +107,17 @@ export function cleanCommitSubject(subject: string, issueId: number): string {
 export function normalizeReportSentence(text: string): string {
   return text.replace(/…$/, '').replace(/\s+/g, ' ').trim().toLowerCase()
 }
+
+/** Letters and digits only, so spacing and punctuation variants of one sentence compare equal. */
+export function reportSentenceKey(text: string): string {
+  return normalizeReportSentence(text).replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+/** `feat`, `fix`, … from a conventional subject; null when it has no type prefix. */
+export function commitSubjectType(subject: string): string | null {
+  return /^\s*([a-z]+)(?:\([^)]*\))?!?:/i.exec(subject)?.[1].toLowerCase() ?? null
+}
+
+export function stripCommitType(subject: string): string {
+  return subject.replace(CONVENTIONAL_PREFIX, '').trim()
+}

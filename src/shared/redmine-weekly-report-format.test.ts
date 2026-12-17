@@ -21,6 +21,13 @@ describe('resolveWeeklyReportFormat', () => {
     expect(format.dateFormat).toBe(DEFAULT_WEEKLY_REPORT_FORMAT.dateFormat)
     expect(format.commentMaxChars).toBe(DEFAULT_WEEKLY_REPORT_FORMAT.commentMaxChars)
   })
+
+  it('turns off the v1 noise toggles once, then keeps the user choice', () => {
+    const v1 = { ...DEFAULT_WEEKLY_REPORT_FORMAT, version: undefined, includeChanges: true }
+    expect(resolveWeeklyReportFormat(v1).includeChanges).toBe(false)
+    const v2 = { ...DEFAULT_WEEKLY_REPORT_FORMAT, includeChanges: true }
+    expect(resolveWeeklyReportFormat(v2).includeChanges).toBe(true)
+  })
 })
 
 describe('fillWeeklyReportTemplate', () => {
