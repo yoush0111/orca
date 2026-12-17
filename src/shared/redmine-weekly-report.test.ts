@@ -255,7 +255,10 @@ describe('renderWeeklyReport with journal changes and commits', () => {
   })
 
   it('collapses changes per field, orders by time, and drops commits repeating a comment', () => {
-    const lines = renderWeeklyReport([sample], options)
+    const lines = renderWeeklyReport([sample], {
+      ...options,
+      format: { ...DEFAULT_WEEKLY_REPORT_FORMAT, includeChanges: true }
+    })
       .split('\n')
       .filter((l) => l.startsWith('\t'))
     // Status went 신규→진행중→신규, so it nets out to no change.
@@ -283,6 +286,44 @@ describe('renderWeeklyReport with journal changes and commits', () => {
       format: { ...DEFAULT_WEEKLY_REPORT_FORMAT, includeCommits: false }
     })
     expect(noCommits).not.toContain('알림 시각')
+  })
+
+  it('drops bookkeeping notes and near-duplicate lines, and lists unlinked work', () => {
+    const out = renderWeeklyReport(
+      [
+        issue({
+          id: 7,
+          descriptionLines: ['소셜 로그인 API 연동'],
+          notes: [
+            '소셜 로그인 API 연동 완료.',
+            '개발 완료 (커밋 2ff7f61, develop), 공수 20m',
+            '테스트 12건 통과, 진행률 100%'
+          ],
+          commits: [
+            { hash: 'a1', subject: 'feat: 소셜 로그인 API 연동 #7', committedOn: '', repo: 'r' },
+            { hash: 'b1', subject: 'fix: 콜백 URL 수정', committedOn: '', repo: 'r' },
+            { hash: 'b2', subject: 'fix: 콜백 URL 수정', committedOn: '', repo: 'r' }
+          ]
+        })
+      ],
+      options,
+      [
+        {
+          subject: '캐시 적용',
+          project: 'P',
+          tracker: '신규기능',
+          committedOn: '2026-10-06T00:00:00Z',
+          repo: 'r'
+        }
+      ]
+    )
+    expect(out.split('\n').slice(2, -1)).toEqual([
+      '*신규기능*',
+      '- issue 7 ([#7](https://redmine.example.com/issues/7)) (26.10.06 0%)',
+      '\t- 소셜 로그인 API 연동',
+      '\t- 콜백 URL 수정',
+      '- 캐시 적용 (일감 미등록) (26.10.06)'
+    ])
   })
 
   it('renders issues from hosts that send neither field', () => {

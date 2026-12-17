@@ -9,6 +9,7 @@ import {
   type WeeklyReportCommit,
   type WeeklyReportGitCommit
 } from '../../shared/redmine-weekly-report-commits'
+import type { WeeklyReportUnlinkedCommit } from '../../shared/redmine-weekly-report-unlinked'
 import { isGitRepoKind } from '../../shared/repository/repo-kind'
 import type { Repo } from '../../shared/repository/repo-types'
 import {
@@ -75,28 +76,73 @@ function refIssueIds(name: string, hints: WeeklyReportCommitHints): number[] {
   return [...ids]
 }
 
-/** Issue id → hashes on matching branches that the default branch does not already have. */
+// Long-lived branches count as "the default branch": work on them is not one feature's.
+const INTEGRATION_BRANCH =
+  /^refs\/(?:heads|remotes\/[^/]+)\/(?:main|master|develop|development|dev|trunk)$/
+
+/** Pushed refs when the repo has any; a repo with no remote falls back to its local branches. */
+type RefScope = {
+  refs: string[]
+  logArg: '--remotes' | '--branches'
+  defaultRef: string | null
+  integration: string[]
+}
+
+async function refScope(repoPath: string): Promise<RefScope> {
+  const list = async (prefix: string): Promise<string[]> =>
+    (await git(repoPath, ['for-each-ref', '--format=%(refname)', prefix]))
+      .split('\n')
+      .map((ref) => ref.trim())
+      .filter((ref) => ref && !ref.endsWith('/HEAD'))
+  const remotes = await list('refs/remotes')
+  const refs = remotes.length > 0 ? remotes : await list('refs/heads')
+  const defaultRef = refs.length > 0 ? await getDefaultBaseRefAsync(repoPath) : null
+  return {
+    refs,
+    logArg: remotes.length > 0 ? '--remotes' : '--branches',
+    defaultRef,
+    integration: refs.filter((ref) => INTEGRATION_BRANCH.test(ref))
+  }
+}
+
+/** Issue id → hashes on matching branches that no integration branch it was not merged into has. */
 async function branchCommits(
   repoPath: string,
+  scope: RefScope,
   filters: string[],
   hints: WeeklyReportCommitHints
 ): Promise<Map<number, Set<string>>> {
-  const refs = (
-    await git(repoPath, ['for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes'])
-  )
-    .split('\n')
-    .flatMap((ref) => {
-      const ids = refIssueIds(ref.trim().replace(/^refs\/(?:heads|remotes)\//, ''), hints)
-      return ids.length === 0 ? [] : [{ ref: ref.trim(), ids }]
-    })
+  const refs = scope.refs.flatMap((ref) => {
+    const ids = refIssueIds(ref.replace(/^refs\/(?:heads|remotes)\//, ''), hints)
+    return ids.length === 0 ? [] : [{ ref, ids }]
+  })
   const out = new Map<number, Set<string>>()
-  const defaultRef = refs.length > 0 ? await getDefaultBaseRefAsync(repoPath) : null
   // Without a default branch "unique to the branch" is undefined, so branch matching is skipped.
+  const { defaultRef, integration } = scope
   if (!defaultRef) {
     return out
   }
   await mapWithConcurrency(refs, BRANCH_CONCURRENCY, async ({ ref, ids }) => {
-    const stdout = await git(repoPath, ['log', ref, '--not', defaultRef, ...filters, '--format=%H'])
+    // A branch based on develop must not inherit develop's commits, unless it was merged there.
+    const containing = integration.length
+      ? await git(repoPath, [
+          'for-each-ref',
+          '--contains',
+          ref,
+          '--format=%(refname)',
+          ...integration
+        ])
+      : ''
+    const merged = new Set(containing.split('\n').map((r) => r.trim()))
+    const excluded = [defaultRef, ...integration.filter((r) => !merged.has(r))]
+    const stdout = await git(repoPath, [
+      'log',
+      ref,
+      '--not',
+      ...excluded,
+      ...filters,
+      '--format=%H'
+    ])
     const found = stdout
       .split('\n')
       .map((hash) => hash.trim())
@@ -108,11 +154,36 @@ async function branchCommits(
   return out
 }
 
+/** Hash → the non-integration branch a commit was reached through. */
+async function commitBranches(
+  repoPath: string,
+  scope: RefScope,
+  filters: string[]
+): Promise<Map<string, string>> {
+  const excluded = [...(scope.defaultRef ? [scope.defaultRef] : []), ...scope.integration]
+  if (excluded.length === 0) {
+    return new Map()
+  }
+  const args = ['log', scope.logArg, '--not', ...excluded, ...filters, '--source']
+  return new Map(
+    (await git(repoPath, [...args, '--format=%H%x1f%S'])).split('\n').flatMap((line) => {
+      const [hash, source] = line.split('\x1f')
+      return hash?.trim() && source?.trim() ? [[hash.trim(), source.trim()] as const] : []
+    })
+  )
+}
+
+type RepoScan = {
+  commits: WeeklyReportGitCommit[]
+  branches: Map<number, Set<string>>
+  branchOf: Map<string, string>
+}
+
 async function scanRepo(
   repo: WeeklyReportRepo,
   range: GitRange,
   hints: WeeklyReportCommitHints
-): Promise<{ commits: WeeklyReportGitCommit[]; branches: Map<number, Set<string>> } | null> {
+): Promise<RepoScan | null> {
   const email = (await git(repo.path, ['config', '--default', '', '--get', 'user.email'])).trim()
   if (!email) {
     return null
@@ -125,14 +196,38 @@ async function scanRepo(
     '--fixed-strings',
     `--author=<${email}>`
   ]
+  const scope = await refScope(repo.path)
+  // Pushed commits only; local-only repos keep the old every-ref behavior.
+  const logArg = scope.logArg === '--remotes' ? '--remotes' : '--all'
   const commits = parseLog(
-    await git(repo.path, ['log', '--all', ...filters, LOG_FORMAT]),
+    await git(repo.path, ['log', logArg, ...filters, LOG_FORMAT]),
     repo.displayName
   )
   if (commits.length === 0) {
-    return { commits, branches: new Map() }
+    return { commits, branches: new Map(), branchOf: new Map() }
   }
-  return { commits, branches: await branchCommits(repo.path, filters, hints) }
+  const [branches, branchOf] = await Promise.all([
+    branchCommits(repo.path, scope, filters, hints),
+    commitBranches(repo.path, scope, filters)
+  ])
+  return { commits, branches, branchOf }
+}
+
+function unlinkedCommits(
+  commits: readonly WeeklyReportGitCommit[],
+  byIssue: ReadonlyMap<number, readonly WeeklyReportCommit[]>,
+  branchOf: ReadonlyMap<string, string>
+): WeeklyReportUnlinkedCommit[] {
+  const linked = new Set([...byIssue.values()].flatMap((list) => list.map((c) => c.hash)))
+  return commits
+    .filter((c) => !linked.has(c.hash))
+    .map(({ hash, subject, committedOn, repo }) => ({
+      hash,
+      subject,
+      committedOn,
+      repo,
+      branch: branchOf.get(hash) ?? null
+    }))
 }
 
 /**
@@ -144,7 +239,11 @@ export async function collectWeeklyReportCommits(
   repos: readonly WeeklyReportRepo[],
   range: GitRange,
   hints: WeeklyReportCommitHints = new Map()
-): Promise<{ byIssue: Map<number, WeeklyReportCommit[]>; repoCount: number }> {
+): Promise<{
+  byIssue: Map<number, WeeklyReportCommit[]>
+  unlinked: WeeklyReportUnlinkedCommit[]
+  repoCount: number
+}> {
   const scans = await mapWithConcurrency(repos, REPO_CONCURRENCY, async (repo) => {
     try {
       return await scanRepo(repo, range, hints)
@@ -158,18 +257,24 @@ export async function collectWeeklyReportCommits(
   })
   const commits: WeeklyReportGitCommit[] = []
   const branches = new Map<number, Set<string>>()
+  const branchOf = new Map<string, string>()
   for (const scan of scans) {
     commits.push(...(scan?.commits ?? []))
     for (const [id, hashes] of scan?.branches ?? []) {
       branches.set(id, new Set([...(branches.get(id) ?? []), ...hashes]))
     }
+    for (const [hash, branch] of scan?.branchOf ?? []) {
+      branchOf.set(hash, branch)
+    }
   }
+  const byIssue = matchCommitsToIssues(
+    commits,
+    branches,
+    new Map([...hints].map(([id, hint]) => [id, hint.hashes]))
+  )
   return {
-    byIssue: matchCommitsToIssues(
-      commits,
-      branches,
-      new Map([...hints].map(([id, hint]) => [id, hint.hashes]))
-    ),
+    byIssue,
+    unlinked: unlinkedCommits(commits, byIssue, branchOf),
     repoCount: scans.filter(Boolean).length
   }
 }

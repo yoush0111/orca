@@ -7,9 +7,13 @@ import {
 } from './redmine-weekly-report-format'
 import {
   cleanCommitSubject,
-  normalizeReportSentence,
+  reportSentenceKey,
   type WeeklyReportCommit
 } from './redmine-weekly-report-commits'
+import { summarizeRedmineNote } from './redmine-weekly-report-note'
+import type { WeeklyReportUnlinkedWork } from './redmine-weekly-report-unlinked'
+
+export { summarizeRedmineNote }
 
 export type WeeklyReportNote = {
   text: string
@@ -49,7 +53,11 @@ export type WeeklyReportIssue = {
   descriptionLines?: string[]
 }
 
-export type WeeklyReportTrackerGroup = { tracker: string; issues: WeeklyReportIssue[] }
+export type WeeklyReportTrackerGroup = {
+  tracker: string
+  issues: WeeklyReportIssue[]
+  unlinked: WeeklyReportUnlinkedWork[]
+}
 export type WeeklyReportProjectGroup = { project: string; trackers: WeeklyReportTrackerGroup[] }
 
 export type WeeklyReportRenderOptions = {
@@ -75,44 +83,6 @@ export function cleanRedmineSubject(subject: string, trackerNames: readonly stri
   return rest.trim()
 }
 
-function stripInlineMarkup(line: string): string {
-  return (
-    line
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-      .replace(/![<>=]?[^\s!]+!/g, '')
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/"([^"]+)":\S+/g, '$1')
-      .replace(/^\s*(?:h[1-6]\.|#{1,6}|[*\-+]|\d+\.)\s+/, '')
-      // Word-bounded so identifiers like snake_case or C++ survive.
-      .replace(/(^|\s)(\*\*|__|\*|_|@|`|~~|\+)(\S(?:.*?\S)?)\2(?=$|\s|[.,!?)])/g, '$1$3')
-      .replace(/\s+/g, ' ')
-      .trim()
-  )
-}
-
-/** Rule-based one-liner (spec §Step 4 method B): drop quotes/code/images/markup, keep the first line. */
-export function summarizeRedmineNote(
-  notes: string,
-  maxChars = DEFAULT_WEEKLY_REPORT_FORMAT.commentMaxChars
-): string {
-  const withoutBlocks = notes
-    .replace(/\r\n?/g, '\n')
-    .replace(/```[\s\S]*?(?:```|$)/g, '\n')
-    .replace(/<pre>[\s\S]*?(?:<\/pre>|$)/gi, '\n')
-  for (const rawLine of withoutBlocks.split('\n')) {
-    if (/^\s*(?:>|bq\.)/.test(rawLine)) {
-      continue
-    }
-    const line = stripInlineMarkup(rawLine)
-    if (!line) {
-      continue
-    }
-    const chars = Array.from(line)
-    return chars.length > maxChars ? `${chars.slice(0, maxChars).join('')}…` : line
-  }
-  return ''
-}
-
 function compareTrackers(a: string, b: string, order: readonly string[]): number {
   const rank = (tracker: string): number => {
     const fixed = order.indexOf(tracker)
@@ -124,18 +94,31 @@ function compareTrackers(a: string, b: string, order: readonly string[]): number
   return rank(a) - rank(b) || a.localeCompare(b, 'ko')
 }
 
-/** Project (가나다) → tracker order → updated_on ascending. */
+/** Project (가나다) → tracker order → updated_on ascending; unlinked work after the issues. */
 export function groupWeeklyReportIssues(
   issues: readonly WeeklyReportIssue[],
-  trackerOrder: readonly string[] = DEFAULT_WEEKLY_REPORT_FORMAT.trackerOrder
+  trackerOrder: readonly string[] = DEFAULT_WEEKLY_REPORT_FORMAT.trackerOrder,
+  unlinked: readonly WeeklyReportUnlinkedWork[] = []
 ): WeeklyReportProjectGroup[] {
-  const byProject = new Map<string, Map<string, WeeklyReportIssue[]>>()
-  for (const issue of issues) {
-    const tracker = issue.tracker?.trim() || NO_TRACKER
-    const trackers = byProject.get(issue.project) ?? new Map<string, WeeklyReportIssue[]>()
-    trackers.set(tracker, [...(trackers.get(tracker) ?? []), issue])
-    byProject.set(issue.project, trackers)
+  type Bucket = { issues: WeeklyReportIssue[]; unlinked: WeeklyReportUnlinkedWork[] }
+  const byProject = new Map<string, Map<string, Bucket>>()
+  const bucket = (project: string, tracker: string): Bucket => {
+    const trackers = byProject.get(project) ?? new Map<string, Bucket>()
+    byProject.set(project, trackers)
+    const found = trackers.get(tracker) ?? { issues: [], unlinked: [] }
+    trackers.set(tracker, found)
+    return found
   }
+  for (const issue of issues) {
+    bucket(issue.project, issue.tracker?.trim() || NO_TRACKER).issues.push(issue)
+  }
+  for (const work of unlinked) {
+    bucket(work.project, work.tracker).unlinked.push(work)
+  }
+  const byTime =
+    <T>(at: (item: T) => string) =>
+    (x: T, y: T) =>
+      Date.parse(at(x)) - Date.parse(at(y))
   return [...byProject.entries()]
     .sort(([a], [b]) => a.localeCompare(b, 'ko'))
     .map(([project, trackers]) => ({
@@ -144,7 +127,8 @@ export function groupWeeklyReportIssues(
         .sort(([a], [b]) => compareTrackers(a, b, trackerOrder))
         .map(([tracker, grouped]) => ({
           tracker,
-          issues: [...grouped].sort((x, y) => Date.parse(x.updatedOn) - Date.parse(y.updatedOn))
+          issues: grouped.issues.sort(byTime((i: WeeklyReportIssue) => i.updatedOn)),
+          unlinked: grouped.unlinked.sort(byTime((w: WeeklyReportUnlinkedWork) => w.committedOn))
         }))
     }))
 }
@@ -161,6 +145,29 @@ function isNoteIncluded(
 }
 
 type DateFormatter = (iso: string) => string
+/** True when a line adds something; false for a repeat of, or near-copy of, an earlier line. */
+type LineFilter = (text: string) => boolean
+
+const MIN_CONTAINED_KEY = 6
+
+/** Within one issue, a line is dropped when its key equals, contains or is contained in an earlier one. */
+function createLineFilter(): LineFilter {
+  const keys: string[] = []
+  return (text) => {
+    const key = reportSentenceKey(text)
+    const repeats = keys.some(
+      (k) =>
+        k === key ||
+        (Math.min(k.length, key.length) >= MIN_CONTAINED_KEY &&
+          (k.includes(key) || key.includes(k)))
+    )
+    if (!key || repeats) {
+      return false
+    }
+    keys.push(key)
+    return true
+  }
+}
 
 function describeChange({ field, from, to }: WeeklyReportChange): string {
   return field === 'status'
@@ -178,21 +185,19 @@ function collapseChanges(changes: readonly WeeklyReportChange[]): WeeklyReportCh
   return [...byField.values()].filter((c) => c.from !== c.to)
 }
 
-/** Comment and change lines in time order, plus the comment summaries for commit dedupe. */
+/** Comment and change lines in time order. */
 function renderRedmineLines(
   issue: WeeklyReportIssue,
   options: WeeklyReportRenderOptions,
   format: WeeklyReportFormat,
-  date: DateFormatter
-): { lines: string[]; summaries: string[] } {
+  keep: LineFilter
+): string[] {
   const entries: { at: string; text: string; author: string }[] = []
-  const summaries: string[] = []
   for (const note of issue.notes) {
     const comment = isNoteIncluded(note, format, options.viewerId)
       ? summarizeRedmineNote(note.text, format.commentMaxChars)
       : ''
-    if (comment) {
-      summaries.push(comment)
+    if (comment && keep(comment)) {
       entries.push({ at: note.createdOn, text: comment, author: note.authorName ?? '' })
     }
   }
@@ -202,42 +207,32 @@ function renderRedmineLines(
     }
   }
   entries.sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-  const lines = entries.map((entry) =>
+  const date = (iso: string): string =>
+    formatWeeklyReportDate(iso, options.utcOffsetMinutes, format.dateFormat)
+  return entries.map((entry) =>
     fillWeeklyReportTemplate(format.commentTemplate, {
       comment: entry.text,
       author: entry.author,
       date: date(entry.at)
     })
   )
-  return { lines, summaries }
-}
-
-function descriptionLines(issue: WeeklyReportIssue, format: WeeklyReportFormat): string[] {
-  return format.includeDescription ? (issue.descriptionLines ?? []) : []
 }
 
 function renderCommitLines(
   issue: WeeklyReportIssue,
   format: WeeklyReportFormat,
-  summaries: readonly string[],
+  keep: LineFilter,
   date: DateFormatter
 ): string[] {
   if (!format.includeCommits) {
     return []
   }
-  const seen = new Set(
-    [...summaries, ...descriptionLines(issue, format)].map(normalizeReportSentence)
-  )
-  // A summary cut at commentMaxChars still matches a commit subject that starts with it.
-  const truncated = summaries.filter((s) => s.endsWith('…')).map(normalizeReportSentence)
   const lines: string[] = []
   for (const commit of issue.commits ?? []) {
     const subject = cleanCommitSubject(commit.subject, issue.id)
-    const key = normalizeReportSentence(subject)
-    if (!key || seen.has(key) || truncated.some((prefix) => key.startsWith(prefix))) {
+    if (!keep(subject)) {
       continue
     }
-    seen.add(key)
     lines.push(
       fillWeeklyReportTemplate(format.commitTemplate, {
         subject,
@@ -247,7 +242,7 @@ function renderCommitLines(
       })
     )
     const body = format.includeCommitBody ? (commit.body ?? []) : []
-    for (const line of body.filter((l) => !seen.has(normalizeReportSentence(l)))) {
+    for (const line of body.filter(keep)) {
       lines.push(fillWeeklyReportTemplate(format.commitBodyTemplate, { line }))
     }
   }
@@ -261,7 +256,9 @@ function renderIssue(
 ): string {
   const date = (iso: string): string =>
     formatWeeklyReportDate(iso, options.utcOffsetMinutes, format.dateFormat)
-  const redmine = renderRedmineLines(issue, options, format, date)
+  // Description, then comments, then commits: the first wording of a sentence wins.
+  const keep = createLineFilter()
+  const description = (format.includeDescription ? (issue.descriptionLines ?? []) : []).filter(keep)
   return [
     fillWeeklyReportTemplate(format.issueTemplate, {
       subject: format.stripTrackerTags
@@ -275,21 +272,38 @@ function renderIssue(
       tracker: issue.tracker ?? NO_TRACKER,
       project: issue.project
     }),
-    ...descriptionLines(issue, format).map((line) =>
-      fillWeeklyReportTemplate(format.descriptionTemplate, { line })
-    ),
-    ...redmine.lines,
-    ...renderCommitLines(issue, format, redmine.summaries, date)
+    ...description.map((line) => fillWeeklyReportTemplate(format.descriptionTemplate, { line })),
+    ...renderRedmineLines(issue, options, format, keep),
+    ...renderCommitLines(issue, format, keep, date)
   ].join('\n')
 }
 
-/** Body only — no title or preamble. Empty string when there are no issues. */
+function renderUnlinked(
+  work: WeeklyReportUnlinkedWork,
+  options: WeeklyReportRenderOptions,
+  format: WeeklyReportFormat
+): string {
+  return fillWeeklyReportTemplate(format.unlinkedTemplate, {
+    subject: work.subject,
+    date: formatWeeklyReportDate(work.committedOn, options.utcOffsetMinutes, format.dateFormat),
+    repo: work.repo,
+    tracker: work.tracker,
+    project: work.project
+  })
+}
+
+/** Body only — no title or preamble. Empty string when there is nothing to report. */
 export function renderWeeklyReport(
   issues: readonly WeeklyReportIssue[],
-  options: WeeklyReportRenderOptions
+  options: WeeklyReportRenderOptions,
+  unlinked: readonly WeeklyReportUnlinkedWork[] = []
 ): string {
   const format = options.format ?? DEFAULT_WEEKLY_REPORT_FORMAT
-  const groups = groupWeeklyReportIssues(issues, format.trackerOrder)
+  const groups = groupWeeklyReportIssues(
+    issues,
+    format.trackerOrder,
+    format.includeUnlinkedCommits ? unlinked : []
+  )
   if (groups.length === 0) {
     return ''
   }
@@ -301,7 +315,8 @@ export function renderWeeklyReport(
         .map((tracker) =>
           [
             fillWeeklyReportTemplate(format.trackerTemplate, { tracker: tracker.tracker }),
-            ...tracker.issues.map((i) => renderIssue(i, options, format))
+            ...tracker.issues.map((i) => renderIssue(i, options, format)),
+            ...tracker.unlinked.map((w) => renderUnlinked(w, options, format))
           ].join('\n')
         )
         .join('\n\n')
