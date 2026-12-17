@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -14,6 +14,7 @@ import { SettingsSubsectionHeader } from '../../settings/form-controls/SettingsF
 
 /** Which registered git repos the weekly report scans for the viewer's commits. */
 export function RedmineWeeklyReportRepoPicker(): React.JSX.Element {
+  const t = useTranslate()
   const repos = useAppStoreKey('repos')
   const selected = useAppStoreKey('settings', (s) => s?.redmineWeeklyReportRepoIds)
   // Same filter as the main-side scan: only local git repos can be read.
@@ -38,11 +39,11 @@ export function RedmineWeeklyReportRepoPicker(): React.JSX.Element {
   return (
     <div className="space-y-2">
       <SettingsSubsectionHeader
-        title={translate(
+        title={t(
           'auto.components.settings.redmine.integration.card.weeklyReportReposTitle',
           'Weekly report repositories'
         )}
-        description={translate(
+        description={t(
           'auto.components.settings.redmine.integration.card.weeklyReportReposDescription',
           'Only checked repositories are scanned for your pushed commits.'
         )}
@@ -55,8 +56,8 @@ export function RedmineWeeklyReportRepoPicker(): React.JSX.Element {
               checked={isChecked(repo.id)}
               onCheckedChange={(next) => toggle(repo.id, next === true)}
             />
-            <Label htmlFor={`weekly-report-repo-${repo.id}`} className="truncate" title={repo.path}>
-              {repo.displayName}
+            <Label htmlFor={`weekly-report-repo-${repo.id}`} title={repo.path}>
+              <span className="min-w-0 truncate">{repo.displayName}</span>
             </Label>
           </div>
         ))}
