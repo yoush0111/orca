@@ -225,9 +225,11 @@ function toUnlinkedWork(
 
 export async function buildWeeklyReport(
   query: RedmineWeeklyReportQuery,
-  repos: readonly WeeklyReportRepo[] = []
+  allRepos: readonly WeeklyReportRepo[] = []
 ): Promise<RedmineWeeklyReportResult> {
   const client = await requireClient()
+  const { repoIds } = query
+  const repos = repoIds ? allRepos.filter((repo) => repoIds.includes(repo.id)) : allRepos
   const range = { since: Date.parse(query.since), until: Date.parse(query.until) }
   const viewerId = parseRedmineViewer(
     await redmineGet(client.baseUrl, client.apiKey, '/users/current.json')

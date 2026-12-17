@@ -16984,7 +16984,9 @@
               "floatingDescription": "Redmine issue links open as a browser tab in the Floating Workspace instead of the active worktree.",
               "floatingDisabled": "Enable the Floating Workspace (Settings → Floating Workspace) for this to take effect.",
               "developerFieldLabel": "Developer custom field ID",
-              "developerFieldDescription": "Weekly reports also include issues where this user field names you. Leave empty to use only the assignee."
+              "developerFieldDescription": "Weekly reports also include issues where this user field names you. Leave empty to use only the assignee.",
+              "weeklyReportReposTitle": "Weekly report repositories",
+              "weeklyReportReposDescription": "Only checked repositories are scanned for your pushed commits."
             }
           },
           "project": {
