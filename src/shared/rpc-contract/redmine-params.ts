@@ -28,7 +28,8 @@ export const RedmineWeeklyReportQuery = z
   .object({
     since: z.iso.datetime(),
     until: z.iso.datetime(),
-    developerFieldId: z.number().int().positive().optional()
+    developerFieldId: z.number().int().positive().optional(),
+    repoIds: z.array(z.string()).optional()
   })
   .refine((query) => Date.parse(query.since) < Date.parse(query.until), {
     message: 'Start date must be before end date'

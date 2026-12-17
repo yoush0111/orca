@@ -54,8 +54,8 @@ describe('weekly report git scan against real Git', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const result = await collectWeeklyReportCommits(
       [
-        { path: repoPath, displayName: 'repo' },
-        { path: join(repoPath, 'missing'), displayName: 'gone' }
+        { id: 'repo', path: repoPath, displayName: 'repo' },
+        { id: 'gone', path: join(repoPath, 'missing'), displayName: 'gone' }
       ],
       { since: '2026-10-01T00:00:00.000Z', until: '2026-10-08T00:00:00.000Z' }
     )
@@ -111,7 +111,7 @@ describe('weekly report git scan against real Git', () => {
     run(me, ['config', 'core.hooksPath', '.git/no-hooks'])
     commit(me, 'feat: 미푸시', '2026-10-05T00:00:00Z')
 
-    const result = await collectWeeklyReportCommits([{ path: me, displayName: 'me' }], {
+    const result = await collectWeeklyReportCommits([{ id: 'me', path: me, displayName: 'me' }], {
       since: '2026-10-01T00:00:00.000Z',
       until: '2026-10-08T00:00:00.000Z'
     })

@@ -102,6 +102,7 @@ function WeeklyReportBody({
 }): React.JSX.Element {
   const developerFieldId = useAppStoreKey('settings', (s) => s?.redmineDeveloperFieldId)
   const reportDir = useAppStoreKey('settings', (s) => s?.redmineWeeklyReportDir)
+  const reportRepoIds = useAppStoreKey('settings', (s) => s?.redmineWeeklyReportRepoIds)
   const storedFormat = useAppStoreKey('settings', (s) => s?.redmineWeeklyReportFormat)
   const updateSettings = appStoreActions.updateSettings
   const fromId = useId()
@@ -154,7 +155,12 @@ function WeeklyReportBody({
     setGenerating(true)
     setError(null)
     try {
-      setData(await redmineWeeklyReport(readSettings, toWeeklyReportQuery(range, developerFieldId)))
+      setData(
+        await redmineWeeklyReport(
+          readSettings,
+          toWeeklyReportQuery(range, developerFieldId, reportRepoIds)
+        )
+      )
       setEdited(null)
     } catch (generateError) {
       setError(
