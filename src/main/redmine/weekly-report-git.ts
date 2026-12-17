@@ -20,7 +20,7 @@ import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 
 export type WeeklyReportRepo = Pick<
   Repo,
-  'path' | 'displayName' | 'kind' | 'connectionId' | 'executionHostId'
+  'id' | 'path' | 'displayName' | 'kind' | 'connectionId' | 'executionHostId'
 >
 
 type GitRange = { since: string; until: string }
