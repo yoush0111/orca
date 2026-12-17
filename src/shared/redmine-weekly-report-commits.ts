@@ -3,7 +3,7 @@
 export type WeeklyReportCommit = {
   hash: string
   subject: string
-  /** Committer date, ISO. */
+  /** Author date, ISO; a rebase keeps it while rewriting the committer date. */
   committedOn: string
   repo: string
   /** Bullet lines (`- `/`* `) from the message body; optional for hosts that predate it. */

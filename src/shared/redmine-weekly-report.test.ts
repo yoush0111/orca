@@ -297,7 +297,8 @@ describe('renderWeeklyReport with journal changes and commits', () => {
           notes: [
             '소셜 로그인 API 연동 완료.',
             '개발 완료 (커밋 2ff7f61, develop), 공수 20m',
-            '테스트 12건 통과, 진행률 100%'
+            '테스트 12건 통과, 진행률 100%',
+            '작업 완료 (bugfix/x-slow, 커밋 9d47146d, 원격 푸시 완료)'
           ],
           commits: [
             { hash: 'a1', subject: 'feat: 소셜 로그인 API 연동 #7', committedOn: '', repo: 'r' },
