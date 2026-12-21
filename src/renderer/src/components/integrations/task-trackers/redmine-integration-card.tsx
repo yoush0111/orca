@@ -139,7 +139,7 @@ export function RedmineIntegrationCard(): React.JSX.Element {
       <IntegrationCardDetails>
         <ProviderHostScopeControl
           labelPrefix={translate(
-            'auto.components.settings.task.tracker.integration.cards.account_scope_prefix',
+            'auto.components.settings.cli.source.control.integration.cards.account_scope_prefix',
             'Account scope'
           )}
           scope={accountScope}
