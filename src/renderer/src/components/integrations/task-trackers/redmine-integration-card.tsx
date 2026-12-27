@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import {
   getProviderRuntimeContextKey,
-  hasRemoteProviderRuntime
+  isEnvironmentRuntimeContextKey
 } from '@/runtime/hosts/observations/provider-runtime-context'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
 import { appStoreActions } from '@/store/actions'
@@ -49,7 +49,7 @@ export function RedmineIntegrationCard(): React.JSX.Element {
   const connected = contextMatches && redmineStatus.connected
   const connection = redmineStatus.connection
   const accountScope = useProviderAccountScope(defaultScopeHost(settings))
-  const credentialCopy = hasRemoteProviderRuntime(settings)
+  const credentialCopy = isEnvironmentRuntimeContextKey(getProviderRuntimeContextKey(settings))
     ? translate(
         'auto.components.settings.redmine.integration.card.credentialRemote',
         'Connect a Redmine instance with its REST API key. The key is sent to the selected remote runtime and stored there with runtime-supported encryption.'

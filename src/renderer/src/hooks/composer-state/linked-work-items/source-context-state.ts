@@ -172,7 +172,7 @@ export function useComposerSourceContextState(
     linkedWorkItemSeedIdentity,
     linkedWorkItem,
     setLinkedWorkItem,
-    initialLinearBranchName,
+    initialLinkedBranchName,
     setLinkedTaskSourceContext,
     taskSourceContext,
     selectedRepoGitHubSourceContext,

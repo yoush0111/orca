@@ -79,6 +79,7 @@ const ONE_SHOT_SETTING_STAMPS = [
   'terminalCursorStyleDefaultedToBlock',
   'terminalRightClickToPasteDefaultedForPlatform',
   'visibleTaskProvidersDefaultedForJira',
+  'visibleTaskProvidersDefaultedForRedmine',
   'claudeAgentTeamsDefaultDisabledMigrated',
   'agentYoloDefaultsMigrated',
   'localAccountRuntimeDefaultedToAutoForAllUsers',
@@ -98,10 +99,15 @@ function migrateTaskProviders(
   const addsJira =
     settings?.visibleTaskProvidersDefaultedForJira !== true &&
     !saved.visibleTaskProviders.includes('jira')
+  const addsRedmine =
+    settings?.visibleTaskProvidersDefaultedForRedmine !== true &&
+    !saved.visibleTaskProviders.includes('redmine')
   return normalizeTaskProviderSettings({
-    visibleTaskProviders: addsJira
-      ? [...saved.visibleTaskProviders, 'jira' as const]
-      : saved.visibleTaskProviders,
+    visibleTaskProviders: [
+      ...saved.visibleTaskProviders,
+      ...(addsJira ? (['jira'] as const) : []),
+      ...(addsRedmine ? (['redmine'] as const) : [])
+    ],
     defaultTaskSource: saved.defaultTaskSource
   })
 }
