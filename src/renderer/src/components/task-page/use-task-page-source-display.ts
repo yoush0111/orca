@@ -8,6 +8,7 @@ import { getGitHubProjectSourceSummary } from './task-page-source-context'
 export function useTaskPageSourceDisplay(
   groups: Pick<
     TaskPageGroups,
+    | 'providerStatus'
     | 'repoScope'
     | 'accountScope'
     | 'listOptions'
@@ -19,6 +20,7 @@ export function useTaskPageSourceDisplay(
     | 'githubMutations'
   >
 ) {
+  const { redmineStatus } = groups.providerStatus
   const { selectedRepos } = groups.repoScope
   const { selectedLinearWorkspace, selectedJiraSite } = groups.accountScope
   const { sourceOptions } = groups.listOptions

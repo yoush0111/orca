@@ -1,18 +1,14 @@
-import type { TaskPageRedmineStateModel } from '../../use-task-page-redmine-state'
+import type { TaskPageGroups } from '../task-page-groups'
 import { TaskPageRedminePanel } from '@/components/task-page-redmine-panel'
 
-export function TaskPageRedmineContent({
-  model
-}: {
-  model: TaskPageRedmineStateModel
-}): React.JSX.Element {
+export function TaskPageRedmineContent({ groups }: { groups: TaskPageGroups }): React.JSX.Element {
+  const { hideTaskSource } = groups.listOptions
   const {
-    hideTaskSource,
     setRedmineConnectOpen,
     setRedmineProjects,
     handleUseRedmineItem,
     redmineTaskSourceContext
-  } = model
+  } = groups.redmineTasks
   return (
     <TaskPageRedminePanel
       onConnectRequest={() => setRedmineConnectOpen(true)}

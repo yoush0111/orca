@@ -37,6 +37,7 @@ import type { useTaskPageJiraIssueCreation } from './jira/creation/use-task-page
 import type { useTaskPageJiraSummaryGeneration } from './jira/creation/use-task-page-jira-summary-generation'
 import type { useTaskPageGlobalEffects } from './use-task-page-global-effects'
 import type { useTaskPageComposerActions } from './use-task-page-composer-actions'
+import type { useTaskPageRedmineState } from '../use-task-page-redmine-state'
 
 /** The Tasks page's named groups; each hook and view picks the ones it uses. */
 export type TaskPageGroups = {
@@ -113,4 +114,5 @@ export type TaskPageGroups = {
   githubActivity: ReturnType<typeof useTaskPageGlobalEffects>
   listChrome: ReturnType<typeof useTaskPageComposerActions>['listChrome']
   composerActions: ReturnType<typeof useTaskPageComposerActions>['composerActions']
+  redmineTasks: ReturnType<typeof useTaskPageRedmineState>
 }

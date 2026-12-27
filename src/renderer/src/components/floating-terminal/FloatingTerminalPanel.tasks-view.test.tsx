@@ -8,7 +8,7 @@ import {
   renderPanel,
   runEffects
 } from './floating-terminal-panel-render-probe'
-import { FLOATING_TERMINAL_PANEL_VIEW_STATE_STORAGE_KEY } from './state/floating-terminal-panel-view-state'
+import { FLOATING_TERMINAL_PANEL_VIEW_STATE_STORAGE_KEY } from '@/store/workspaces/floating/floating-terminal-panel-view-state'
 
 vi.mock('zustand/react/shallow', () => ({
   // Why: zustand resolves the real react (unmocked in node_modules); the memo wrapper is inert here.
@@ -46,7 +46,7 @@ vi.mock(
   }
 )
 
-vi.mock('@/components/terminal-pane/input/ime/terminal-ime-input-context-refresh', async () => {
+vi.mock('@/lib/text-input/ime/terminal-ime-input-context-refresh', async () => {
   return (
     await import('./floating-terminal-panel-test-module-mocks')
   ).createImeInputContextRefreshModule()
@@ -160,13 +160,13 @@ vi.mock('sonner', async () => {
   return (await import('./floating-terminal-panel-test-module-mocks')).createSonnerModule()
 })
 
-vi.mock('@/components/terminal-pane/input/focus/focus-terminal-tab-surface', async () => {
+vi.mock('@/lib/pane-manager/pane-focus/focus-terminal-tab-surface', async () => {
   return (
     await import('./floating-terminal-panel-test-module-mocks')
   ).createFocusTerminalTabSurfaceModule()
 })
 
-vi.mock('@/components/orchestration/setup/orchestration-setup-state', async () => {
+vi.mock('@/lib/skills/orchestration-setup-state', async () => {
   return (
     await import('./floating-terminal-panel-test-module-mocks')
   ).createOrchestrationSetupStateModule()

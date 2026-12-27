@@ -114,6 +114,12 @@ export function useTaskPageSourceSummary(
         sourceCount: 1,
         hostLabelById,
         hostAvailability: accountAvailability
+      }),
+      redmine: noticeFor({
+        providerLabel: labelFor('redmine'),
+        sourceCount: 1,
+        hostLabelById,
+        hostAvailability: accountAvailability
       })
     }
   }, [

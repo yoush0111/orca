@@ -44,6 +44,9 @@ export function useTaskPageStoreBindings() {
   const jiraStatus = useAppStoreKey('jiraStatus')
   const jiraStatusChecked = useAppStoreKey('jiraStatusChecked')
   const jiraStatusContextKey = useAppStoreKey('jiraStatusContextKey')
+  const redmineStatus = useAppStoreKey('redmineStatus')
+  const redmineStatusChecked = useAppStoreKey('redmineStatusChecked')
+  const redmineStatusContextKey = useAppStoreKey('redmineStatusContextKey')
   const providerRuntimeContextKey = getProviderRuntimeContextKey(settings)
   const providerRuntimeContextKeyRef = useRef(providerRuntimeContextKey)
   // Submit handlers must fence against the current provider context immediately.
@@ -98,6 +101,8 @@ export function useTaskPageStoreBindings() {
       preflightDescribesDesktop,
       linearStatusReady,
       jiraStatusReady,
+      redmineStatus,
+      redmineStatusReady,
       linearConnected,
       jiraConnected
     }
