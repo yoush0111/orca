@@ -16,7 +16,7 @@ import {
 import type { LinkOpenIntent, LinkSourceState } from '../../links/placement/link-open-intent'
 import { showBrowserOpenFailure } from '../workspace/workspace-browser-open-failure-toast'
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
-import { OPEN_FLOATING_TERMINAL_EVENT } from '@/components/floating-terminal/workspace/floating-workspace-open-intent'
+import { OPEN_FLOATING_TERMINAL_EVENT } from '@/store/workspaces/floating/floating-workspace-open-intent'
 import { reselectWorkspaceKeepingHost } from '../../workspace/ownership/active-workspace-host'
 import { captureBrowserLinkReveal } from './browser-link-reveal'
 import type { BrowserLinkSelectionSubscriber } from './browser-link-reveal'

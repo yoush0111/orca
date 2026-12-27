@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchNewerReleaseTag } from './updater-prerelease-feed'
+import { fetchNewerReleaseTagsWithReadiness } from './updater-prerelease-feed'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
 import { resetInstalledReleaseRepoCache } from './release-repo-source'
 import { installNetRequestFetchAdapter } from '../testing/updater-net-request.fixture'
@@ -76,7 +76,7 @@ describe('fork release feed', () => {
       }
       return Promise.resolve({ ok: true, status: 200 })
     })
-    expect(await fetchNewerReleaseTag('1.2.2')).toBe('v1.2.3')
+    expect((await fetchNewerReleaseTagsWithReadiness('1.2.2', 1)).tags).toEqual(['v1.2.3'])
     const urls = netFetchMock.mock.calls.map(([url]) => String(url))
     expect(urls[0]).toBe(`https://github.com/${FORK_REPO}/releases.atom`)
     expect(urls.every((url) => !url.includes('stablyai/orca'))).toBe(true)
