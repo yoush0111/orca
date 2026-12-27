@@ -1,11 +1,11 @@
-import type { TaskPageRedmineStateModel } from '../../use-task-page-redmine-state'
+import type { TaskPageGroups } from '../task-page-groups'
 import { RedmineConnectDialog } from '@/components/redmine-connect-dialog'
 
 export function TaskPageRedmineConnectDialog({
-  model
+  groups
 }: {
-  model: TaskPageRedmineStateModel
+  groups: TaskPageGroups
 }): React.JSX.Element {
-  const { redmineConnectOpen, setRedmineConnectOpen } = model
+  const { redmineConnectOpen, setRedmineConnectOpen } = groups.redmineTasks
   return <RedmineConnectDialog open={redmineConnectOpen} onOpenChange={setRedmineConnectOpen} />
 }

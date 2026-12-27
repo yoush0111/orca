@@ -39,6 +39,7 @@ import { useTaskPageGlobalEffects } from './use-task-page-global-effects'
 import { useTaskPageLinearEffects } from './linear/use-task-page-linear-effects'
 import { useTaskPageJiraListEffects } from './jira/listing/use-task-page-jira-list-effects'
 import { useTaskPageComposerActions } from './use-task-page-composer-actions'
+import { useTaskPageRedmineState } from '../use-task-page-redmine-state'
 import type { TaskPageGroups } from './task-page-groups'
 import { TaskPageSurface } from './Surface'
 
@@ -321,6 +322,7 @@ function useTaskPageGroups(): TaskPageGroups {
     linearTeams,
     linearTeamPicker
   })
+  const redmineTasks = useTaskPageRedmineState(source)
   return {
     ...source,
     githubSearch,
@@ -381,7 +383,8 @@ function useTaskPageGroups(): TaskPageGroups {
     jiraSummary,
     githubActivity,
     listChrome,
-    composerActions
+    composerActions,
+    redmineTasks
   }
 }
 

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NewWorkspaceComposerNameSection } from './NewWorkspaceComposerNameSection'
 import { buildWorkspaceSourceSelection } from '../../../../../shared/new-workspace/workspace-source'
-import type { SmartWorkspaceNameSelection } from '../name-field/smart-workspace-name-field-model'
+import type { SmartWorkspaceNameSelection } from '@/lib/workspace/creation/smart-workspace-name-field-model'
 
 function BranchReusePreview({
   busy = false,

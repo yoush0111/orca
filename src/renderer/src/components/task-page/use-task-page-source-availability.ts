@@ -193,6 +193,7 @@ export function useTaskPageSourceAvailability(
     unreachableTaskSourceHostKey,
     recheckUnreachableTaskSourceHosts,
     accountBackedTaskSourceHostId,
+    fallbackTaskSourceProjectId,
     linearTaskSourceContext,
     jiraTaskSourceContext,
     jiraTaskSourceScopeKey,

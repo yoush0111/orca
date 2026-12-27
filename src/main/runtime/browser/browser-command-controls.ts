@@ -57,6 +57,7 @@ export function createBrowserCommandControls(
       getSettings: () => host.requireStore().getSettings(),
       getAgentEnvironment: () => host.accounts.getCommitMessageAgentEnvironment()
     },
+    redmineHost: { getRepos: () => host.requireStore().getRepos() },
     browserHost: createBrowserCommandHost(deps, owner),
     screencast: {
       registerSubscriptionCleanup: (subscriptionId, cleanup, connectionId) =>
