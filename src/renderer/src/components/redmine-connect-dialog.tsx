@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useState } from 'react'
 import { LoaderCircle, Lock } from 'lucide-react'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,7 +15,10 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/class-names'
-import { hasRemoteProviderRuntime } from '@/runtime/hosts/observations/provider-runtime-context'
+import {
+  getProviderRuntimeContextKey,
+  isEnvironmentRuntimeContextKey
+} from '@/runtime/hosts/observations/provider-runtime-context'
 import { translate } from '@/i18n/i18n'
 
 type RedmineConnectDialogProps = {
@@ -34,8 +38,8 @@ export function RedmineConnectDialog({
   overlayClassName,
   contentClassName
 }: RedmineConnectDialogProps): React.JSX.Element {
-  const connectRedmine = useAppStore((s) => s.connectRedmine)
-  const settings = useAppStore((s) => s.settings)
+  const connectRedmine = appStoreActions.connectRedmine
+  const settings = useAppStoreKey('settings')
   const mountedRef = useMountedRef()
   const baseUrlId = useId()
   const apiKeyId = useId()
@@ -59,7 +63,9 @@ export function RedmineConnectDialog({
 
   const canSubmit =
     Boolean(baseUrl.trim()) && Boolean(apiKey.trim()) && connectState !== 'connecting'
-  const credentialStorageCopy = hasRemoteProviderRuntime(settings)
+  const credentialStorageCopy = isEnvironmentRuntimeContextKey(
+    getProviderRuntimeContextKey(settings)
+  )
     ? translate(
         'auto.components.redmine.connect.dialog.credentialRemote',
         'Your API key is sent to the selected remote runtime and stored there with runtime-supported encryption.'

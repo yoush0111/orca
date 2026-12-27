@@ -110,6 +110,8 @@ export function TaskPageSurface({ groups }: { groups: TaskPageGroups }): React.J
       <DeferredTaskDialog open={groups.connectDialogs.jiraConnectOpen}>
         <LazyJiraConnectDialog groups={groups} />
       </DeferredTaskDialog>
+
+      <TaskPageRedmineConnectDialog groups={groups} />
     </div>
   )
 }

@@ -48,7 +48,7 @@ export function useWorkspaceIdentityState(
   } = groups.composerTargetStore
   const { selectedRepoConnectionId, selectedRepoRuntimeEnvironmentId } =
     groups.runtimeTargetSelection
-  const { initialLinearBranchName, linkedWorkItem, linkedWorkItemSeedIdentity, name } =
+  const { initialLinkedBranchName, linkedWorkItem, linkedWorkItemSeedIdentity, name } =
     groups.sourceContextState
 
   const [linkedIssue, setLinkedIssue] = useState<string>(() => {

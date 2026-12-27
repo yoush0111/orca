@@ -4,6 +4,7 @@ import { TabGroupSplitNodeTree } from '@/components/tab-group/TabGroupSplitNodeT
 import { WorkspaceTabDragLayer } from '@/components/tab-group/WorkspaceTabDragLayer'
 import { WorkspacePaneOverlayLayers } from '@/components/terminal/workbench/WorkspacePaneOverlayLayers'
 import { isTerminalImeInputContextRefreshing } from '@/lib/text-input/ime/terminal-ime-input-context-refresh'
+import { translate } from '@/i18n/i18n'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
 import { FloatingTerminalEmptyState } from './FloatingTerminalEmptyState'
 import { FloatingTerminalEmptyTabBar } from './FloatingTerminalEmptyTabBar'
