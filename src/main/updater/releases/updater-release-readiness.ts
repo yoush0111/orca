@@ -204,7 +204,7 @@ async function getReleaseAssetReadiness(
   const isGitHubReleaseAsset =
     forceManualRedirect ||
     isRelativeAsset ||
-    /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName)
+    assetName.toLowerCase().startsWith(`${getReleasesBaseUrl()}/download/`.toLowerCase())
   const pathname = isRelativeAsset ? manifestAssetPathname(assetName) : assetName
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, pathname.split('/').findLast(Boolean) ?? pathname)

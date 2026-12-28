@@ -160,6 +160,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
           createInSearchRow={unified}
           threadListOnly={threadListOnly}
           folded={projectsCollapsed}
+          // Removing the portal target also dismisses the collapse-all tour when folded.
+          projectsCollapseTarget={projectsCollapsed ? undefined : projectsCollapseTarget}
+          projectsCollapseTourTarget={groupBy === 'repo' && !inboxShowing && !projectsCollapsed}
         />
       }
     />

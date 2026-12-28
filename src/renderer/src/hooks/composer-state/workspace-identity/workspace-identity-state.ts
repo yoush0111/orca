@@ -29,7 +29,7 @@ export function useWorkspaceIdentityState(
     initialParentWorktreeId,
     initialLinkedWorkItem
   } = groups.composerTargetStore
-  const { initialLinearBranchName, linkedWorkItem, linkedWorkItemSeedIdentity, name } =
+  const { initialLinkedBranchName, linkedWorkItem, linkedWorkItemSeedIdentity, name } =
     groups.sourceContextState
   const { isRestoredStartPoint } = groups.runtimeTargetSelection
 
