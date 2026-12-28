@@ -69,7 +69,7 @@ async function fetchReleaseFeedOnce(
   }
   try {
     armStallTimer(headersBudgetMs)
-    const res = await getMainHttpClient().fetch(ATOM_FEED_URL, {
+    const res = await getMainHttpClient().fetch(`${getReleasesBaseUrl()}.atom`, {
       signal: AbortSignal.any([stalled.signal, deadline])
     })
     if (!res.ok || !res.body) {

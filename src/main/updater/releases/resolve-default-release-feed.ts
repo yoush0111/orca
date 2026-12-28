@@ -1,4 +1,4 @@
-import type { ReleaseChannel } from '#shared/updater/release-channel'
+import { MAIN_RELEASE_REPO, type ReleaseChannel } from '#shared/updater/release-channel'
 import { updateDelayDaysToMs } from '#shared/updater/update-delay'
 import type { DelayedUpdate } from '#shared/updater/update-status-types'
 import { ReleaseFeedPreflightError } from '../lifecycle/updater-state'

@@ -68,7 +68,7 @@ export function useComposerSourceContextState(
     () => initialLinkedWorkItemSeed
   )
 
-  const initialLinearBranchName = getLinearLinkedWorkItemBranchName(initialLinkedWorkItemSeed)
+  const initialLinkedBranchName = getLinkedWorkItemBranchNameOverride(initialLinkedWorkItemSeed)
 
   const [linkedTaskSourceContext, setLinkedTaskSourceContext] = useState<TaskSourceContext | null>(
     () => initialLinkedTaskSourceContext

@@ -28,7 +28,7 @@ export function useWorkspaceIdentityState(
     initialParentWorktreeId,
     initialLinkedWorkItem
   } = groups.composerTargetStore
-  const { initialLinearBranchName, linkedWorkItem, linkedWorkItemSeedIdentity, name } =
+  const { initialLinkedBranchName, linkedWorkItem, linkedWorkItemSeedIdentity, name } =
     groups.sourceContextState
 
   const [linkedIssue, setLinkedIssue] = useState<string>(() => {
@@ -75,7 +75,7 @@ export function useWorkspaceIdentityState(
   )
 
   const [branchNameOverride, updateBranchNameOverride] = useState<string | undefined>(
-    initialChoices ? initialChoices.branchNameOverride : initialLinearBranchName
+    initialChoices ? initialChoices.branchNameOverride : initialLinkedBranchName
   )
   const [branchIntent, setBranchIntent] = useState<CreateWorktreeArgs['branchIntent']>(
     initialChoices?.branchIntent
@@ -103,7 +103,7 @@ export function useWorkspaceIdentityState(
   const [branchNameOverridePreservesNameEdits, setBranchNameOverridePreservesNameEdits] = useState(
     initialChoices
       ? initialChoices.branchNameOverridePreservesNameEdits === true
-      : Boolean(initialLinearBranchName)
+      : Boolean(initialLinkedBranchName)
   )
 
   const [smartNameMode, setSmartNameMode] = useState<SmartNameMode>('smart')

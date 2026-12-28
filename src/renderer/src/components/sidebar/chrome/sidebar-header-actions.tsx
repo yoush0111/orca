@@ -121,7 +121,9 @@ export function SidebarHeaderActions({
   activityBell,
   createInSearchRow = false,
   threadListOnly = false,
-  folded = false
+  folded = false,
+  projectsCollapseTarget,
+  projectsCollapseTourTarget = false
 }: {
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
   /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
@@ -135,6 +137,8 @@ export function SidebarHeaderActions({
   createInSearchRow?: boolean
   threadListOnly?: boolean
   folded?: boolean
+  projectsCollapseTarget?: React.Ref<HTMLDivElement>
+  projectsCollapseTourTarget?: boolean
 }): React.JSX.Element {
   const hideAddProject = projectScoped || windowScoped || (createInSearchRow && threadListOnly)
   const openMenusRef = useRef({ options: false, addProject: false })
@@ -210,6 +214,14 @@ export function SidebarHeaderActions({
       {createInSearchRow && !inboxShowing ? <UnifiedNewButton inHeading /> : null}
       {inboxShowing ? null : (
         <>
+          {/* WorktreeList portals the collapse-all toggle here; it owns the rendered project rows. */}
+          <div
+            ref={projectsCollapseTarget}
+            className="flex shrink-0 items-center empty:hidden"
+            data-contextual-tour-target={
+              projectsCollapseTourTarget ? 'projects-collapse-all' : undefined
+            }
+          />
           {createInSearchRow || hideAddProject || agentsViewActive ? null : (
             <div className={cn('flex shrink-0 items-center', reveal)}>
               <AddProjectButton
