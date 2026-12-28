@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../dispatcher'
 import type { RpcRequest } from '../core'
 import type { OrcaRuntimeService } from '../../orca-runtime'
+import { noClientBrowserPages } from '../testing/no-client-browser-pages.test-fixtures'
 import { REDMINE_METHODS } from './redmine'
 
 function makeRequest(method: string, params?: unknown): RpcRequest {
@@ -11,6 +12,7 @@ function makeRequest(method: string, params?: unknown): RpcRequest {
 function makeDispatcher() {
   const runtime = {
     getRuntimeId: () => 'test-runtime',
+    parts: { browser: noClientBrowserPages },
     redmineIssueShow: vi.fn().mockResolvedValue({ id: 3 }),
     redmineIssueAddNote: vi.fn().mockResolvedValue({ ok: true, id: 3 }),
     redmineWeeklyReport: vi
