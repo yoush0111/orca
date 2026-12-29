@@ -39,6 +39,8 @@ type MainOwnedUIState =
   | 'teammateActivityMarks'
   // The execution host changes these only through notifications.setThreadSnooze.
   | 'threadNotificationSnoozes'
+  // Native folder pickers run only in the desktop main process.
+  | 'lastProjectPickerParent'
 const _uiUpdateParity: AssertNoMissingKeys<
   Omit<PersistedUIState, MainOwnedUIState>,
   z.infer<UiUpdateFieldsSchema>

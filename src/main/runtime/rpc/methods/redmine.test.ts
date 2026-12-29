@@ -11,8 +11,7 @@ function makeRequest(method: string, params?: unknown): RpcRequest {
 
 function makeDispatcher() {
   const runtime = {
-    getRuntimeId: () => 'test-runtime',
-    parts: { browser: noClientBrowserPages },
+    parts: { browser: noClientBrowserPages, host: { getRuntimeId: () => 'test-runtime' } },
     redmineIssueShow: vi.fn().mockResolvedValue({ id: 3 }),
     redmineIssueAddNote: vi.fn().mockResolvedValue({ ok: true, id: 3 }),
     redmineWeeklyReport: vi
