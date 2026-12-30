@@ -80,7 +80,7 @@ export function useWorkspaceIdentityState(
 
   const [branchNameOverride, updateBranchNameOverride] = useRestoredState<string | undefined>(
     initialChoices?.branchNameOverride,
-    initialChoices ? undefined : initialLinearBranchName,
+    initialChoices ? undefined : initialLinkedBranchName,
     isRestoredStartPoint
   )
   const [branchIntent, setBranchIntent] = useRestoredState<CreateWorktreeArgs['branchIntent']>(
@@ -114,7 +114,7 @@ export function useWorkspaceIdentityState(
   const [branchNameOverridePreservesNameEdits, setBranchNameOverridePreservesNameEdits] =
     useRestoredState<boolean>(
       initialChoices?.branchNameOverridePreservesNameEdits,
-      !initialChoices && Boolean(initialLinearBranchName),
+      !initialChoices && Boolean(initialLinkedBranchName),
       isRestoredStartPoint
     )
 

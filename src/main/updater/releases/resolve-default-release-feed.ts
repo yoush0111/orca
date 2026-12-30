@@ -1,8 +1,13 @@
-import { normalizeTagToVersion, type ReleaseChannel } from '#shared/updater/release-channel'
+import {
+  MAIN_RELEASE_REPO,
+  normalizeTagToVersion,
+  type ReleaseChannel
+} from '#shared/updater/release-channel'
 import { updateDelayDaysToMs } from '#shared/updater/update-delay'
 import type { DelayedUpdate } from '#shared/updater/update-status-types'
 import { ReleaseFeedPreflightError } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
+import { getInstalledReleaseRepo } from './release-repo-source'
 import { compareVersions, createPrereleaseFallbackContext } from './updater-fallback'
 import { fetchLatestStableReleaseTag } from './updater-latest-stable-release'
 import { fetchNewerReleaseTagsWithReadiness } from './updater-prerelease-feed'
@@ -262,6 +267,21 @@ export async function resolveDefaultReleaseFeed(
       `[updater] release ${releaseDelay.heldRelease.tag} held by ${delayDays}-day update delay`
     )
     return { kind: 'not-available', delayedUpdate }
+  }
+
+  const releaseRepo = getInstalledReleaseRepo()
+  if (releaseRepo !== MAIN_RELEASE_REPO) {
+    // Why: fork releases are `-personal` prereleases on their own repo, so upstream's stable-tag pin never matches.
+    return {
+      kind: 'ready',
+      url: `https://github.com/${releaseRepo}/releases/latest/download`,
+      tags: [],
+      includePrerelease,
+      delayedUpdate,
+      prereleaseFallback: null,
+      lastGoodTag: null,
+      source: 'fork'
+    }
   }
 
   if (fastPathMiss) {

@@ -54,6 +54,16 @@ type EmulatorHost = ConstructorParameters<typeof RuntimeEmulatorCommands>[0]
 
 const BROWSER_COMMAND_NAMES = Object.keys(browserCommandArguments).filter(isBrowserCommandName)
 
+function bindPrefixedMethods<T extends object>(instance: T, prefix: string): PublicMethods<T> {
+  const bound: Record<string, unknown> = {}
+  for (const name of Object.getOwnPropertyNames(Object.getPrototypeOf(instance))) {
+    if (name.startsWith(prefix)) {
+      bound[name] = (instance[name as keyof T] as (...args: unknown[]) => unknown).bind(instance)
+    }
+  }
+  return bound as PublicMethods<T>
+}
+
 function bindBrowserMethods<T extends object, Name extends keyof T>(
   instance: T,
   names: readonly Name[]
