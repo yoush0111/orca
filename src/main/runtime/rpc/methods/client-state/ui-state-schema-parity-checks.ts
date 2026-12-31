@@ -44,6 +44,8 @@ type MainOwnedUIState =
   | 'threadRecordsFloor'
   // Written only through mobileAnnouncements.seen.
   | 'mobileAnnouncementsSeen'
+  // Native folder pickers run only in the desktop main process.
+  | 'lastProjectPickerParent'
 const _uiUpdateParity: AssertNoMissingKeys<
   Omit<PersistedUIState, MainOwnedUIState>,
   z.infer<UiUpdateFieldsSchema>

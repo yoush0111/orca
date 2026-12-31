@@ -8,7 +8,8 @@ import {
   renderPanel,
   runEffects
 } from './floating-terminal-panel-render-probe'
-import { FLOATING_TERMINAL_PANEL_VIEW_STATE_STORAGE_KEY } from '@/store/workspaces/floating/floating-terminal-panel-view-state'
+
+const FLOATING_TERMINAL_PANEL_VIEW_STATE_STORAGE_KEY = 'orca-floating-terminal-panel-view-state-v1'
 
 vi.mock('zustand/react/shallow', () => ({
   // Why: zustand resolves the real react (unmocked in node_modules); the memo wrapper is inert here.

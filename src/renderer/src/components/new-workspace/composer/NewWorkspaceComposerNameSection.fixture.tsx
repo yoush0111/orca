@@ -2,6 +2,7 @@ import { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pending
 import { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NewWorkspaceComposerNameSection } from './NewWorkspaceComposerNameSection'
+import type { SmartWorkspaceNameSelection } from '@/lib/workspace/creation/smart-workspace-name-field-model'
 import { buildWorkspaceSourceSelection } from '#shared/new-workspace/workspace-source'
 
 function BranchReusePreview({

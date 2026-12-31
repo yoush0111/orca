@@ -14,6 +14,7 @@ import { FloatingTerminalWindowControls } from './FloatingTerminalWindowControls
 import { FloatingWorkspaceTasksView } from './FloatingWorkspaceTasksView'
 import type { useFloatingTerminalPanelController } from './use-floating-terminal-panel-controller'
 import type { Translate } from '@/i18n/use-translate'
+import { translate } from '@/i18n/i18n'
 
 const NO_ACTIVITY_TERMINAL_PORTALS: [] = []
 // The w-16 grab area plus up to three icon-xs window controls.
